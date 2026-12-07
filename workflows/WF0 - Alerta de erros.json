@@ -1,0 +1,69 @@
+{
+  "name": "WF0 - Alerta de erros",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "63b56b25-7322-4e84-9569-42f260f8c511",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "sendTo": "otaviofogacadarosa@gmail.com",
+        "subject": "Erro no n8n: [nome do workflow]",
+        "message": "{{ $json.execution.error.message }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "405021f3-7ee6-4904-9c9d-884fa249a0fc",
+      "name": "Send a message",
+      "webhookId": "9546f47a-6e7e-4a67-8e5f-40d2b3a3c338",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZqvLF4KC7PhZqvU3",
+          "name": "Gmail - Alertas Resenha Club"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "America/Sao_Paulo",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "99816597-c89b-4524-abd5-8b3b67db2676",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c4b67600add0dc4ac4ba8fec867340de1e7f0b6fd28ac63f05676b4cf3f51781"
+  },
+  "id": "nYgW3fJPsM24lAoQ",
+  "tags": []
+}

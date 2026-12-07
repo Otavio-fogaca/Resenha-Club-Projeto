@@ -1,0 +1,22 @@
+{
+  "name": "WF1 - Ingestão do acervo",
+  "nodes": [],
+  "pinData": {},
+  "connections": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "America/Sao_Paulo",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "errorWorkflow": "nYgW3fJPsM24lAoQ"
+  },
+  "versionId": "e2dba6af-677c-4783-b8aa-7407f9e027b6",
+  "meta": {
+    "instanceId": "c4b67600add0dc4ac4ba8fec867340de1e7f0b6fd28ac63f05676b4cf3f51781"
+  },
+  "id": "WrXHtVSHzXEGfcXM",
+  "tags": []
+}
