@@ -1,13 +1,23 @@
 # SQL (Supabase)
 
-Rode no SQL Editor com o papel `postgres`, em ordem numérica.
+`01-schema.sql` recria o banco inteiro (só estrutura, sem dados): extensão `vector`, sequências, tabelas, chaves, índices, funções, trigger, RLS e políticas.
 
-| Script | O que faz |
+Em um projeto Supabase novo, rode no SQL Editor com o papel `postgres`.
+
+## Tabelas
+
+| Tabela | Colunas principais |
 |---|---|
-| `01` a `03` | Tabelas, RLS, funções e a busca vetorial `match_documents` (ver nota abaixo) |
-| `04-admin-ve-vinculos.sql` | Permite ao admin ver os vínculos professor × turma da própria escola |
-| `05-acervo-resumo.sql` | Função `acervo_resumo()` usada pela aba Acervo |
+| `escolas` | id, nome, slug, dominio_login, ativo |
+| `turmas` | id, nome, ano_letivo, escola_id |
+| `perfis` | id (= auth.users), papel (aluno, professor, admin), nome, turma_id, escola_id, matricula, ativo, precisa_trocar_senha |
+| `professor_turmas` | professor_id, turma_id |
+| `mensagens` | id, sessao, origem, pergunta, resposta, status, nota, aluno_id, turma_id, escola_id, criada_em |
+| `auditoria` | id, escola_id, ator_id, acao, alvo_id, detalhes, criada_em |
+| `documents` | id, content, metadata (file_id, titulo, disciplina, pagina), embedding `vector(3072)` |
 
-Tabelas: `escolas`, `turmas`, `perfis`, `professor_turmas`, `mensagens`, `auditoria`, `documents` (pgvector).
+## Acesso
 
-> Os scripts 01–03 precisam ser exportados do Supabase e adicionados a esta pasta para o projeto ser reproduzível.
+- Alunos, professores e admin leem pelo RLS, sempre limitado à própria escola, turma ou conta.
+- `documents` não tem política: só o `service_role` (n8n) lê e escreve.
+- A busca do tutor usa a função `match_documents(query_embedding, match_count, filter)`.

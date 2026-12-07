@@ -28,13 +28,12 @@ Os prompts ficam dentro dos nós de cada workflow: o do tutor no nó **Tutor Ale
 ├── backup bd/                  # Export CSV das tabelas do Supabase (local, fora do Git)
 ├── site/                       # Front-end estático, publicado no Vercel
 │   ├── index.html              # Login único (matrícula ou e-mail) e troca obrigatória de senha
-│   ├── LEIA-ME.txt            # Como configurar, testar e publicar o site
 │   ├── aluno/index.html        # Chat do aluno com a Alexandria
 │   ├── professor/index.html    # Painel do professor: conversas das turmas
 │   ├── escola/index.html       # Gestão da escola: contas, turmas, professores, acessos e acervo
 │   └── assets/
 │       ├── css/
-│       │   ├── base.css        # Estilos comuns (visual inspirado na Biblioteca de Alexandria)
+│       │   ├── base.css        # Estilos comuns para todo projeto
 │       │   ├── chat.css        # Estilos do chat do aluno
 │       │   ├── painel.css      # Estilos do painel do professor
 │       │   └── gestao.css      # Estilos da gestão da escola
@@ -49,9 +48,8 @@ Os prompts ficam dentro dos nós de cada workflow: o do tutor no nó **Tutor Ale
 │           ├── painel.js       # Painel do professor e exportação de conversas em CSV
 │           └── gestao.js       # Gestão da escola (contas, turmas, professores, acessos, acervo)
 ├── sql/
-│   ├── README.md               # Ordem de execução dos scripts
-│   ├── 04-admin-ve-vinculos.sql  # Admin vê os vínculos professor × turma da escola
-│   └── 05-acervo-resumo.sql    # Função acervo_resumo() usada pela aba Acervo
+│   ├── README.md               # Tabelas do banco e como rodar o script
+│   └── 01-schema.sql           # Schema completo: tabelas, constraints, funções, triggers, RLS e políticas
 ├── testes/
 │   ├── README.md               # Resultados e metas do MVP
 │   ├── bateria-30-perguntas-alexandria.xlsx   # 30 perguntas com gabarito e página esperada
@@ -80,7 +78,7 @@ Bateria de 30 perguntas sobre 2 obras (Filosofia e um conto): 100% de respostas 
 
 ## Como rodar
 
-1. Crie o projeto no Supabase e rode os scripts de `sql/` em ordem (como `postgres`).
+1. Crie o projeto no Supabase e rode o `sql/01-schema.sql` (como `postgres`).
 2. No n8n, crie as credenciais (Supabase service_role, Gemini, Google Drive, Gmail) e importe os workflows.
 3. Edite `site/assets/js/config.js` com a URL e a chave pública do Supabase e as URLs dos webhooks.
 4. Em cada webhook do n8n, ajuste `allowedOrigins` para o endereço do site e publique.
