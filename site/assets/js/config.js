@@ -1,4 +1,4 @@
-/* Configuração do Resenha Club: é o ÚNICO arquivo que você edita ao mudar de ambiente. */
+/* Configuração do Alexandria: é o ÚNICO arquivo que você edita ao mudar de ambiente. */
 window.RESENHA = {
   SUPABASE_URL: 'https://xtqvevjdqrlvbgmbgprf.supabase.co',
   SUPABASE_KEY: 'sb_publishable_lA0do_f80PxHRBe-vBZ1gQ_zb8fsXLW',   // chave pública (anon / publishable). Nunca a service_role.

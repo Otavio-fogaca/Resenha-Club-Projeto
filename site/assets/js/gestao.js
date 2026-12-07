@@ -6,7 +6,7 @@
   var ALFABETO = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   var AC = { livros: [], timer: null, enviando: false };
   var API_ACERVO = C.API_ACERVO || String(C.API_ADMIN).replace(/\/admin\/?$/, '/acervo');
-  var MAX_MB = 15;       // limite do envio (o n8n também tem um limite de corpo)
+  var MAX_MB = 80;       // limite do envio (o n8n também tem um limite de corpo)
   var S = { turmas: [], alunos: [], profs: [], vinc: {}, previa: null, ocupado: false };
   var sb = null;
 
@@ -463,7 +463,7 @@
       (falhas.length ? ' e <strong>' + falhas.length + '</strong> com falha' : '') + '.</p>';
     if (ok.length) {
       h += '<div class="warn-box no-print">Imprima ou baixe esta folha agora: as senhas não ficam guardadas em nenhum lugar.</div>' +
-        '<h2 style="font-size:18px">Acessos · Resenha Club</h2><table><thead><tr><th>Nome</th><th>' + (aluno ? 'Turma' : 'Turmas') + '</th><th>' +
+        '<h2 style="font-size:18px">Acessos · Alexandria</h2><table><thead><tr><th>Nome</th><th>' + (aluno ? 'Turma' : 'Turmas') + '</th><th>' +
         (aluno ? 'Matrícula' : 'E-mail') + '</th><th>Senha provisória</th></tr></thead><tbody>' +
         ok.map(function (f) {
           return '<tr><td>' + esc(f.it.nome) + '</td><td>' + esc(f.it.turma) + '</td><td>' + esc(f.it.login) + '</td><td class="pw">' + esc(f.it.senha) + '</td></tr>';
@@ -482,7 +482,7 @@
         var linhas = [['nome', 'turma', aluno ? 'matricula' : 'email', 'senha_provisoria'].join(',')];
         ok.forEach(function (f) { linhas.push([cel(f.it.nome), cel(f.it.turma), cel(f.it.login), cel(f.it.senha)].join(',')); });
         var blob = new Blob(['﻿' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'acessos-resenha-club.csv';
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'acessos-alexandria.csv';
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
       };

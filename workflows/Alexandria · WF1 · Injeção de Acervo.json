@@ -1,5 +1,5 @@
 {
-  "name": "Resenha Club · WF1 · Injeção de Acervo",
+  "name": "Alexandria · WF1 · Injeção de Acervo",
   "nodes": [
     {
       "parameters": {
@@ -188,7 +188,7 @@
     {
       "parameters": {
         "sendTo": "otaviofogacadarosa@gmail.com",
-        "subject": "=Resenha Club: PDF sem texto extraível ({{ $json.titulo }})",
+        "subject": "=Alexandria: PDF sem texto extraível ({{ $json.titulo }})",
         "emailType": "text",
         "message": "=O arquivo \"{{ $json.titulo }}\" parece ser digitalizado (imagem). Passe por OCR e envie novamente.",
         "options": {
@@ -353,7 +353,7 @@
           "value": "uBAfYZCG1U6dIVTl",
           "mode": "list",
           "cachedResultUrl": "/workflow/uBAfYZCG1U6dIVTl",
-          "cachedResultName": "Resenha Club · WF3.1 · Gerador de Testes"
+          "cachedResultName": "Alexandria · WF3.1 · Gerador de Testes"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",

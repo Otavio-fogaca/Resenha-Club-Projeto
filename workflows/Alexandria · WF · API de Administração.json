@@ -1,5 +1,5 @@
 {
-  "name": "Resenha Club · WF · API de Administração",
+  "name": "Alexandria · WF · API de Administração",
   "nodes": [
     {
       "parameters": {
@@ -23,7 +23,7 @@
         "path": "admin",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "*"
+          "allowedOrigins": "https://resenha-club-projeto-site.vercel.app,http://localhost:8000"
         }
       },
       "id": "db688a49-e148-4359-b5c7-b683eaef311d",
@@ -1590,7 +1590,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "68ed0c44-4438-4a4e-9581-3c87bac4945e",
+  "versionId": "5ac422ff-5b3e-4c38-95ea-d842838e0a3e",
   "meta": {
     "instanceId": "c4b67600add0dc4ac4ba8fec867340de1e7f0b6fd28ac63f05676b4cf3f51781"
   },

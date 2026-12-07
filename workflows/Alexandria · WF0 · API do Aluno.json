@@ -1,5 +1,5 @@
 {
-  "name": "Resenha Club · WF0 · API do Aluno",
+  "name": "Alexandria · WF0 · API do Aluno",
   "nodes": [
     {
       "parameters": {
@@ -23,7 +23,7 @@
         "path": "chat",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "*"
+          "allowedOrigins": "https://resenha-club-projeto-site.vercel.app,http://localhost:8000"
         }
       },
       "id": "11cf94d4-581b-4a68-aa9d-66aa20d1d6f0",
@@ -194,7 +194,7 @@
           "value": "x2ks1FlPQVctSSQu",
           "mode": "list",
           "cachedResultUrl": "/workflow/x2ks1FlPQVctSSQu",
-          "cachedResultName": "Resenha Club · WF2 · Pesquisa do Aluno"
+          "cachedResultName": "Alexandria · WF2 · Pesquisa do Aluno"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -513,7 +513,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "139ccdc5-952b-42c5-b958-58060c68f8b6",
+  "versionId": "00b19872-ad64-4bd2-9e5a-ba86c52ccc8c",
   "meta": {
     "instanceId": "c4b67600add0dc4ac4ba8fec867340de1e7f0b6fd28ac63f05676b4cf3f51781"
   },

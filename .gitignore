@@ -1,4 +1,21 @@
-*.env
+# Segredos
 .env
 .env.*
+*.env
+
+# Dados reais do banco
 backup bd/
+*_rows.csv
+
+# Ferramentas e sistema
+.github/
+.vscode/
+.idea/
+node_modules/
+.DS_Store
+Thumbs.db
+*.swp
+*.log
+
+# Arquivos temporarios do Office
+~$*

@@ -1,4 +1,4 @@
-Resenha Club · site (páginas web)
+Alexandria · site (páginas web)
 
 ESTRUTURA
   index.html              login único (matrícula ou e-mail) e troca obrigatória de senha
