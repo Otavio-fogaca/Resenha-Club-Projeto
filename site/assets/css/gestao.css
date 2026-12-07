@@ -41,3 +41,9 @@ details.lote { margin-top: 16px; }
 details.lote summary { cursor: pointer; color: var(--muted); font-size: 14px; }
 @media (max-width: 650px) { .lin, .lin[data-papel="professor"] { grid-template-columns: 1fr; padding-bottom: 8px; border-bottom: 1px dashed #d8cdb8; } .lin .rm { justify-self: end; width: 38px; } }
 @media print { details.lote, #btn-add { display: none; } }
+
+/* Acervo */
+.ac-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
+#ac-arq { padding: 8px; background: var(--field); }
+#ac-lista { display: grid; gap: 8px; margin-top: 10px; }
+@media (max-width: 650px) { .ac-grid { grid-template-columns: 1fr; } }

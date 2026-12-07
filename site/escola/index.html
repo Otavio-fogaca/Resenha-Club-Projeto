@@ -32,6 +32,7 @@
       <button type="button" data-aba="professores" aria-selected="false"><span>▤</span>Professores</button>
       <button type="button" data-aba="turmas" aria-selected="false"><span>▦</span>Turmas</button>
       <button type="button" data-aba="criar" aria-selected="false"><span>＋</span>Criar contas</button>
+      <button type="button" data-aba="acervo" aria-selected="false"><span>▥</span>Acervo</button>
     </nav>
     <div class="side-foot">◇ Estude com os livros da escola ◇</div>
   </aside>
@@ -107,6 +108,28 @@
       </div>
       <div id="c-previa"></div>
       <div id="c-resultado"></div>
+    </div>
+
+    <!-- Acervo -->
+    <div class="panel" id="aba-acervo" hidden>
+      <div class="box no-print" id="ac-form">
+        <div class="ac-grid">
+          <div><label for="ac-disc">Disciplina</label>
+            <input id="ac-disc" list="ac-discs" placeholder="Ex.: Português" maxlength="40" autocomplete="off">
+            <datalist id="ac-discs"></datalist></div>
+          <div><label for="ac-tit">Título do livro</label>
+            <input id="ac-tit" placeholder="Ex.: Dom Casmurro" maxlength="90" autocomplete="off"></div>
+        </div>
+        <label for="ac-arq">Arquivo PDF</label>
+        <input id="ac-arq" type="file" accept="application/pdf,.pdf">
+        <p class="help" id="ac-nome"></p>
+        <p class="help">O PDF precisa ter texto selecionável (livro escaneado precisa passar por OCR antes). A indexação começa em cerca de 1 minuto depois do envio.</p>
+        <div class="bar"><button type="button" class="primary" id="btn-enviar-livro">Enviar livro</button></div>
+      </div>
+      <div class="bar no-print" style="justify-content:space-between;align-items:center">
+        <span id="ac-resumo"></span><button type="button" id="btn-ac-atualizar">Atualizar</button>
+      </div>
+      <div id="ac-lista"></div>
     </div>
 
 

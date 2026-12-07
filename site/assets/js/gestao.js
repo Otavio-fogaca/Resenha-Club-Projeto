@@ -4,6 +4,9 @@
   var API_URL = C.API_ADMIN;
   var LOTE = 20;           // contas por chamada
   var ALFABETO = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  var AC = { livros: [], timer: null, enviando: false };
+  var API_ACERVO = C.API_ACERVO || String(C.API_ADMIN).replace(/\/admin\/?$/, '/acervo');
+  var MAX_MB = 15;       // limite do envio (o n8n também tem um limite de corpo)
   var S = { turmas: [], alunos: [], profs: [], vinc: {}, previa: null, ocupado: false };
   var sb = null;
 
@@ -62,12 +65,13 @@
 
   // ===== Abas =====
   function mudarAba(nome) {
-    ['alunos', 'professores', 'turmas', 'criar'].forEach(function (a) { $('aba-' + a).hidden = (a !== nome); });
+    ['alunos', 'professores', 'turmas', 'criar', 'acervo'].forEach(function (a) { $('aba-' + a).hidden = (a !== nome); });
     Array.prototype.forEach.call($('abas').querySelectorAll('button'), function (b) {
       b.setAttribute('aria-selected', b.getAttribute('data-aba') === nome ? 'true' : 'false');
     });
     aviso('');
-    $('crumb').textContent = { alunos: 'Alunos', professores: 'Professores', turmas: 'Turmas', criar: 'Criar contas' }[nome] || '';
+    $('crumb').textContent = { alunos: 'Alunos', professores: 'Professores', turmas: 'Turmas', criar: 'Criar contas', acervo: 'Acervo' }[nome] || '';
+    if (nome === 'acervo') { previaNome(); carregarAcervo(); } else { clearTimeout(AC.timer); }
     if (nome === 'criar') { ajuda(); if (!$('c-linhas').firstChild || !linhasPreenchidas()) desenharLinhas(); }
   }
   $('abas').addEventListener('click', function (ev) {
@@ -203,6 +207,78 @@
   $('dlg').addEventListener('close', function () { $('dlg-corpo').innerHTML = ''; textoCopia = ''; });
   $('dlg-copiar').addEventListener('click', function () {
     if (navigator.clipboard) navigator.clipboard.writeText(textoCopia).then(function () { $('dlg-copiar').textContent = 'Copiado'; });
+  });
+
+
+  // ===== Acervo (envio de livros para a pasta do Drive; o WF1 indexa sozinho) =====
+  function slugAc(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+  function nomeArquivo() { var d = slugAc($('ac-disc').value), t = slugAc($('ac-tit').value); return d && t ? d + '__' + t + '.pdf' : ''; }
+  function previaNome() {
+    var n = nomeArquivo();
+    $('ac-nome').innerHTML = n ? 'Será salvo como <code>' + esc(n) + '</code>' : 'O nome do arquivo é montado sozinho a partir da disciplina e do título.';
+  }
+  $('ac-disc').addEventListener('input', previaNome);
+  $('ac-tit').addEventListener('input', previaNome);
+
+  function chamarAcervo(fd) {
+    return sb.auth.getSession().then(function (r) {
+      var s = r.data && r.data.session;
+      if (!s) throw new Error('Sessão expirada. Entre novamente.');
+      return fetch(API_ACERVO, { method: 'POST', headers: { 'Authorization': 'Bearer ' + s.access_token }, body: fd });
+    }).then(function (resp) {
+      if (resp.status === 401 || resp.status === 403) throw new Error('Sem permissão ou sessão expirada. Entre novamente.');
+      if (resp.status === 413) throw new Error('Arquivo grande demais para o servidor.');
+      return resp.json().then(function (j) { j._status = resp.status; return j; },
+        function () { throw new Error('Resposta inválida do servidor (status ' + resp.status + ').'); });
+    });
+  }
+  var STATUS_AC = { pronto: ['p-on', 'Pronto'], indexando: ['p-tmp', 'Indexando…'], atencao: ['p-off', 'Verificar'] };
+  function carregarAcervo() {
+    clearTimeout(AC.timer);
+    var fd = new FormData(); fd.append('acao', 'listar');
+    return chamarAcervo(fd).then(function (j) {
+      if (!j.ok) throw new Error(j.erro || 'Não foi possível listar o acervo.');
+      AC.livros = j.livros || []; desenharAcervo();
+      if (!$('aba-acervo').hidden && AC.livros.some(function (l) { return l.status === 'indexando'; })) {
+        AC.timer = setTimeout(carregarAcervo, 20000);
+      }
+    }).catch(function (e) {
+      $('ac-lista').innerHTML = '<p class="empty">Não foi possível carregar o acervo: ' + esc(e.message) + '</p>';
+    });
+  }
+  function desenharAcervo() {
+    var n = AC.livros.length, prontos = AC.livros.filter(function (l) { return l.status === 'pronto'; }).length;
+    $('ac-resumo').innerHTML = '<strong>' + n + '</strong> livro(s) no acervo · <strong>' + prontos + '</strong> pronto(s)';
+    var discs = {}; AC.livros.forEach(function (l) { discs[l.disciplina] = 1; });
+    $('ac-discs').innerHTML = Object.keys(discs).sort().map(function (d) { return '<option value="' + esc(d) + '">'; }).join('');
+    $('ac-lista').innerHTML = n ? AC.livros.map(function (l) {
+      var st = STATUS_AC[l.status] || STATUS_AC.indexando;
+      var sub = esc(l.disciplina) + (l.paginas ? ' · ' + l.paginas + ' página(s) indexada(s)' : '') + (l.enviado_em ? ' · enviado ' + esc(U.quando(l.enviado_em)) : '') +
+        (l.status === 'atencao' ? ' · sem texto ou falha na leitura (veja o e-mail de alerta)' : '');
+      return '<div class="item"><div class="grow"><div class="nm">' + esc(l.titulo) + '</div><div class="sub">' + sub + '</div></div>' +
+        '<span class="pill ' + st[0] + '">' + st[1] + '</span></div>';
+    }).join('') : '<p class="empty">Nenhum livro no acervo ainda.</p>';
+  }
+  $('btn-ac-atualizar').addEventListener('click', carregarAcervo);
+  $('btn-enviar-livro').addEventListener('click', function () {
+    if (AC.enviando) return;
+    var arq = $('ac-arq').files[0], nome = nomeArquivo();
+    if (!$('ac-disc').value.trim() || !$('ac-tit').value.trim() || !nome) { aviso('Preencha a disciplina e o título do livro.', 'aviso'); return; }
+    if (!arq) { aviso('Escolha o arquivo PDF.', 'aviso'); return; }
+    if (!(arq.type === 'application/pdf' || /\.pdf$/i.test(arq.name))) { aviso('O arquivo precisa ser um PDF.', 'aviso'); return; }
+    if (arq.size > MAX_MB * 1048576) { aviso('O arquivo tem ' + (arq.size / 1048576).toFixed(1) + ' MB; o limite é ' + MAX_MB + ' MB.', 'aviso'); return; }
+    if (AC.livros.some(function (l) { return String(l.arquivo).toLowerCase() === nome; })) { aviso('Já existe um livro com esse nome no acervo (' + nome + ').', 'aviso'); return; }
+    AC.enviando = true; $('btn-enviar-livro').disabled = true; $('btn-enviar-livro').textContent = 'Enviando…'; aviso('');
+    var fd = new FormData();
+    fd.append('acao', 'enviar'); fd.append('disciplina', $('ac-disc').value.trim()); fd.append('titulo', $('ac-tit').value.trim());
+    fd.append('arquivo', arq, nome);
+    chamarAcervo(fd).then(function (j) {
+      if (!j.ok) throw new Error(j.erro || 'Falha no envio.');
+      aviso('Livro enviado (' + j.arquivo + '). A indexação começa em cerca de 1 minuto; o status aparece abaixo.', 'ok');
+      $('ac-disc').value = ''; $('ac-tit').value = ''; $('ac-arq').value = ''; previaNome();
+      return carregarAcervo();
+    }).catch(function (e) { aviso(e.message, 'erro'); })
+      .then(function () { AC.enviando = false; $('btn-enviar-livro').disabled = false; $('btn-enviar-livro').textContent = 'Enviar livro'; });
   });
 
   // ===== Criar contas =====
