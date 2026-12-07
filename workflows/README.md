@@ -17,10 +17,19 @@ WF3.2 → WF2 → WF3.1 → WF0 → WF1 → API de Administração. Os workflows
 
 ## Credenciais
 
-Supabase (service_role), Google Gemini (PaLM), Google Drive OAuth2, Gmail OAuth2. Os JSONs guardam só o nome e o id da credencial, nunca o segredo.
+Supabase (service_role), Google Gemini (PaLM), Google Drive OAuth2, Google Sheets OAuth2 e Gmail OAuth2. Os JSONs guardam só o nome e o id da credencial, nunca o segredo. Os nomes das credenciais nos nós são "... - Resenha Club" (nome antigo do projeto); selecione as suas.
 
-## Depois de importar
+## Valores a trocar depois de importar
 
-- `allowedOrigins` dos webhooks `/chat`, `/admin` e `/acervo`: endereço do site e `http://localhost:8000`.
-- Limites do aluno: nó **Checar limite** do WF0 (`MAX_DIA`, `MAX_MIN`).
-- Cuidado: depois de editar, publique de novo.
+Os JSONs trazem os valores do projeto original. Em um ambiente novo, troque:
+
+| Valor | Onde |
+|---|---|
+| URL do projeto Supabase e chave pública (header `apikey`) | Nós HTTP do WF0, da API de Administração e do WF1 (ramo acervo) |
+| ID da pasta do Drive | WF1: nós "Livro novo no Drive", "Livro atualizado no Drive", "Listar pasta" e "Enviar ao Drive" |
+| ID da planilha (abas `testes` e `avaliacoes`) | WF3.1: "Gravar na aba testes"; WF3.2: "Buscar gabarito" e "Gravar avaliação" |
+| E-mail de alertas | WF1: "Avisar PDF sem texto"; WF3.2: "Chamar um humano" |
+| `allowedOrigins` | Webhooks do WF0 (`/chat`), da API de Administração (`/admin`) e do WF1 (`/acervo`): endereço do site e `http://localhost:8000` |
+| Limites do aluno (`MAX_DIA`, `MAX_MIN`) | WF0, nó "Checar limite" |
+
+Depois de editar, publique de novo.
