@@ -403,6 +403,454 @@
         2240,
         1072
       ]
+    },
+    {
+      "parameters": {
+        "height": 300,
+        "width": 760,
+        "content": "## WF1 · Envio de livros pela página do admin\n**Webhook `/acervo`** (POST, multipart): campos `acao` (`listar` | `enviar`), `disciplina`, `titulo` e arquivo `arquivo` (PDF).\n- Valida o token e exige papel admin ativo (igual ao WF de administração).\n- `enviar`: monta o nome `disciplina__titulo.pdf`, recusa duplicado e grava na pasta do acervo. **Este ramo NÃO se liga ao pipeline**: os gatilhos do Drive acima indexam o arquivo sozinhos.\n- `listar`: junta os PDFs da pasta com o que já está no Supabase (RPC `acervo_resumo`, rodar `sql/05-acervo-resumo.sql`).\n- Ajustes: *Origins permitidas* (CORS) do webhook; limite de tamanho do corpo = `N8N_PAYLOAD_SIZE_MAX` do n8n.\n- Para várias escolas: pasta por escola (`escolas.drive_folder_id`)."
+      },
+      "id": "712a75b3-e7cc-5f12-ac6f-0840ffe4e102",
+      "name": "Nota Upload",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        1020
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "acervo",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "ac51bc44-4343-595f-aed2-da8bb5963f46",
+      "name": "Webhook acervo",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        1400
+      ],
+      "webhookId": "7421ffd0-58c4-52d0-9587-a17033ff9ded"
+    },
+    {
+      "parameters": {
+        "url": "https://xtqvevjdqrlvbgmbgprf.supabase.co/auth/v1/user",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ $json.headers.authorization }}"
+            },
+            {
+              "name": "apikey",
+              "value": "sb_publishable_lA0do_f80PxHRBe-vBZ1gQ_zb8fsXLW"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6d398d72-ed30-5b90-bfc3-cd5f69321b1d",
+      "name": "Validar token (acervo)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        224,
+        1400
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"erro\":\"token invalido\"}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "4e23dbe5-e9e7-5957-9bac-db1adf00b37a",
+      "name": "401 token invalido (acervo)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        1576
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://xtqvevjdqrlvbgmbgprf.supabase.co/rest/v1/perfis?id=eq.' + $json.id + '&select=papel,escola_id,ativo' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "id": "4543eb96-25c3-5e2a-8f40-03dace0c2230",
+      "name": "Buscar perfil admin (acervo)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        1352
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "2qSIf79b4Z86IhbU",
+          "name": "Supabase - Resenha Club"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0381a711-7fe3-52d4-8297-4a4705bc1d14",
+              "leftValue": "={{ $json.papel === 'admin' && $json.ativo === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "394bc24d-86c2-5bd7-affe-066bc7923989",
+      "name": "É admin? (acervo)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        1352
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"erro\":\"sem acesso\"}",
+        "options": {
+          "responseCode": 403
+        }
+      },
+      "id": "87bb4562-38a5-5f24-aba2-4603880e553c",
+      "name": "403 sem acesso (acervo)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        896,
+        1528
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "operation": "search",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "1Phg2xWSHQLQA2FvUbzFDRDBYO_PDlP9s"
+          },
+          "whatToSearch": "files"
+        },
+        "options": {
+          "fields": [
+            "id",
+            "name",
+            "createdTime",
+            "modifiedTime",
+            "size"
+          ]
+        }
+      },
+      "id": "a505c54c-912c-5b3a-b90f-12a4c2833d82",
+      "name": "Listar pasta",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        896,
+        1304
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "niHB1YKXhJ7o4RO9",
+          "name": "Google Drive - Resenha Club"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "35431585-2afb-53e2-8e63-f6104773d257",
+              "leftValue": "={{ ($('Webhook acervo').first().json.body || {}).acao === 'listar' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "ae8617e6-f3a7-5591-9355-8b758fa7fe16",
+      "name": "Listar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        1304
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://xtqvevjdqrlvbgmbgprf.supabase.co/rest/v1/rpc/acervo_resumo",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {}
+      },
+      "id": "e2802645-5c78-506e-9e2f-35445413d39d",
+      "name": "Resumo indexado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1344,
+        1176
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "2qSIf79b4Z86IhbU",
+          "name": "Supabase - Resenha Club"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// PDFs da pasta + o que já está indexado no Supabase\nconst arquivos = $('Listar pasta').all().map(i => i.json).filter(f => f.id && /\\.pdf$/i.test(f.name || ''));\nconst indexado = {};\n$input.all().forEach(i => { const r = i.json; if (r && r.file_id) indexado[r.file_id] = Number(r.paginas) || 0; });\nconst livros = arquivos.map(f => {\n  const nome = f.name.replace(/\\.pdf$/i, '');\n  const [disciplina, titulo] = nome.includes('__') ? nome.split('__') : ['geral', nome];\n  const pronto = indexado[f.id] !== undefined;\n  const idadeMin = (Date.now() - Date.parse(f.createdTime || f.modifiedTime || 0)) / 60000;\n  return {\n    id: f.id, arquivo: f.name, disciplina, titulo: titulo.replace(/-/g, ' '),\n    enviado_em: f.createdTime || null, paginas: pronto ? indexado[f.id] : 0,\n    status: pronto ? 'pronto' : (idadeMin > 20 ? 'atencao' : 'indexando')\n  };\n}).sort((a, b) => String(b.enviado_em).localeCompare(String(a.enviado_em)));\nreturn [{ json: { ok: true, livros } }];"
+      },
+      "id": "13169157-93f0-5cdf-80f1-e58ff79c5f00",
+      "name": "Montar lista",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        1176
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "86e18721-6ba5-5356-ab2d-b72dcf13dfc4",
+      "name": "Responder lista",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1792,
+        1176
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const w = $('Webhook acervo').first();\nconst b = w.json.body || {};\nconst adm = $('Buscar perfil admin (acervo)').first().json;\nconst usr = $('Validar token (acervo)').first().json;\nconst slug = s => String(s || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');\nconst falha = (status, erro) => [{ json: { ok: false, status, erro } }];\nif (b.acao !== 'enviar') return falha(400, 'Ação inválida.');\nconst bin = w.binary && w.binary.arquivo;\nif (!bin) return falha(400, 'Envie um arquivo PDF.');\nif (!(bin.mimeType === 'application/pdf' || /\\.pdf$/i.test(bin.fileName || ''))) return falha(400, 'O arquivo precisa ser um PDF.');\nconst disciplina = slug(b.disciplina), titulo = slug(b.titulo);\nif (!disciplina || disciplina.length > 40) return falha(400, 'Informe a disciplina (até 40 caracteres).');\nif (!titulo || titulo.length > 90) return falha(400, 'Informe o título do livro (até 90 caracteres).');\nconst nome = disciplina + '__' + titulo + '.pdf';\nconst existentes = $input.all().map(i => String(i.json.name || '').toLowerCase());\nif (existentes.includes(nome.toLowerCase())) return falha(409, 'Já existe um livro com esse nome no acervo (' + nome + ').');\nreturn [{ json: { ok: true, nome, disciplina, titulo, escola_id: adm.escola_id, ator_id: usr.id }, binary: { arquivo: bin } }];"
+      },
+      "id": "2e06d3cd-b790-5ebf-ba27-3efccb32f804",
+      "name": "Montar envio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        1464
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bc8ab0e1-f6c6-56a0-a1f8-48a4cd1a83f4",
+              "leftValue": "={{ $json.ok === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "66c933e0-4de6-5705-9739-48a7a8b9140b",
+      "name": "Envio válido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        1464
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, erro: $json.erro }) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "id": "da5515a0-af62-5104-a4fd-635535cabb2a",
+      "name": "Responder erro de envio",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1792,
+        1640
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "inputDataFieldName": "arquivo",
+        "name": "={{ $json.nome }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1Phg2xWSHQLQA2FvUbzFDRDBYO_PDlP9s"
+        },
+        "options": {}
+      },
+      "id": "6d3b2639-ba84-57da-8964-f57b98ee0334",
+      "name": "Enviar ao Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1792,
+        1384
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "niHB1YKXhJ7o4RO9",
+          "name": "Google Drive - Resenha Club"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const e = $('Montar envio').first().json;\nreturn [{ json: { ok: true, id: $json.id, nome: e.nome, escola_id: e.escola_id, ator_id: e.ator_id, acao: 'acervo_enviar', alvo_id: null, detalhes: { arquivo: e.nome, drive_id: $json.id } } }];"
+      },
+      "id": "b14993e6-0379-5144-ac97-dd8eaa3ec39f",
+      "name": "Preparar auditoria",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2016,
+        1384
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://xtqvevjdqrlvbgmbgprf.supabase.co/rest/v1/auditoria",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ escola_id: $json.escola_id, ator_id: $json.ator_id, acao: $json.acao, alvo_id: $json.alvo_id, detalhes: $json.detalhes }) }}",
+        "options": {}
+      },
+      "id": "04373793-efe0-56c7-96f0-3bb66dc06400",
+      "name": "Auditoria (acervo)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2240,
+        1384
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "2qSIf79b4Z86IhbU",
+          "name": "Supabase - Resenha Club"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, id: $('Preparar auditoria').first().json.id, arquivo: $('Preparar auditoria').first().json.nome }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "46237df0-f979-5197-96e4-56d6c5553028",
+      "name": "Responder envio",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2464,
+        1384
+      ]
     }
   ],
   "pinData": {},
@@ -597,6 +1045,177 @@
           {
             "node": "Carregar trechos",
             "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook acervo": {
+      "main": [
+        [
+          {
+            "node": "Validar token (acervo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar token (acervo)": {
+      "main": [
+        [
+          {
+            "node": "Buscar perfil admin (acervo)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "401 token invalido (acervo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar perfil admin (acervo)": {
+      "main": [
+        [
+          {
+            "node": "É admin? (acervo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É admin? (acervo)": {
+      "main": [
+        [
+          {
+            "node": "Listar pasta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "403 sem acesso (acervo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listar pasta": {
+      "main": [
+        [
+          {
+            "node": "Listar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listar?": {
+      "main": [
+        [
+          {
+            "node": "Resumo indexado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumo indexado": {
+      "main": [
+        [
+          {
+            "node": "Montar lista",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar lista": {
+      "main": [
+        [
+          {
+            "node": "Responder lista",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar envio": {
+      "main": [
+        [
+          {
+            "node": "Envio válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envio válido?": {
+      "main": [
+        [
+          {
+            "node": "Enviar ao Drive",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro de envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar ao Drive": {
+      "main": [
+        [
+          {
+            "node": "Preparar auditoria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar auditoria": {
+      "main": [
+        [
+          {
+            "node": "Auditoria (acervo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auditoria (acervo)": {
+      "main": [
+        [
+          {
+            "node": "Responder envio",
+            "type": "main",
             "index": 0
           }
         ]

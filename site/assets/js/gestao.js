@@ -38,6 +38,7 @@
       S.profs = perfis.filter(function (p) { return p.papel === 'professor'; });
       S.vinc = {};
       (res[2].data || []).forEach(function (v) { (S.vinc[v.professor_id] = S.vinc[v.professor_id] || []).push(v.turma_id); });
+      if (res[2].error) aviso('Não foi possível ler os vínculos professor × turma: ' + res[2].error.message, 'aviso');
       preencherTurmas(); desenharAlunos(); desenharProfs(); desenharTurmas(); estatisticas();
       if (!linhasPreenchidas()) desenharLinhas();
     });
