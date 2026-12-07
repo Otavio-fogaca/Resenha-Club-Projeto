@@ -89,9 +89,15 @@
           <option value="aluno">Alunos (login por matrícula)</option>
           <option value="professor">Professores (login por e-mail)</option>
         </select>
-        <label for="c-texto">Uma pessoa por linha (cole da planilha ou digite)</label>
-        <textarea id="c-texto" spellcheck="false"></textarea>
         <p class="help" id="c-ajuda"></p>
+        <div id="c-linhas"></div>
+        <div class="bar"><button type="button" id="btn-add">+ Adicionar pessoa</button></div>
+        <details class="lote">
+          <summary>Tenho uma lista pronta (colar da planilha)</summary>
+          <p class="help">Uma pessoa por linha: <code>matrícula ; nome ; turma</code> (alunos) ou <code>e-mail ; nome ; turma1|turma2</code> (professores). Os dados vão para os campos acima, onde você confere antes de criar.</p>
+          <textarea id="c-texto" spellcheck="false"></textarea>
+          <div class="bar"><button type="button" id="btn-importar">Importar para os campos</button></div>
+        </details>
         <p class="help">As senhas são geradas aqui no navegador (10 caracteres) e aparecem uma única vez, na folha de acessos.</p>
         <div class="bar">
           <button type="button" id="btn-conferir">Conferir</button>

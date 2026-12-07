@@ -28,3 +28,16 @@ dialog::backdrop { background: rgba(27, 36, 29, .8); }
   th, td { border-bottom: 1px solid #999; }
   tr { break-inside: avoid; }
 }
+
+/* Criar contas: campos por pessoa */
+.lin { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(160px, 2fr) minmax(110px, 1fr) 38px; gap: 8px; margin-top: 8px; align-items: start; }
+.lin[data-papel="professor"] { grid-template-columns: minmax(160px, 2fr) minmax(140px, 2fr) minmax(160px, 2fr) 38px; }
+.lin .rm { padding: 0; height: 38px; line-height: 1; font-size: 20px; }
+.f-turmas { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 6px 10px; border: 1px solid #bdb095; background: var(--field); min-height: 38px; align-items: center; border-radius: 2px; }
+.tk { display: flex; gap: 6px; align-items: center; font-size: 14px; margin: 0; text-transform: none; letter-spacing: 0; cursor: pointer; }
+.tk input { width: auto; }
+.lin .sem { color: var(--muted); font-size: 13px; }
+details.lote { margin-top: 16px; }
+details.lote summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+@media (max-width: 650px) { .lin, .lin[data-papel="professor"] { grid-template-columns: 1fr; padding-bottom: 8px; border-bottom: 1px dashed #d8cdb8; } .lin .rm { justify-self: end; width: 38px; } }
+@media print { details.lote, #btn-add { display: none; } }

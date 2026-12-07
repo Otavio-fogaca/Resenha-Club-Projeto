@@ -39,6 +39,7 @@
       S.vinc = {};
       (res[2].data || []).forEach(function (v) { (S.vinc[v.professor_id] = S.vinc[v.professor_id] || []).push(v.turma_id); });
       preencherTurmas(); desenharAlunos(); desenharProfs(); desenharTurmas(); estatisticas();
+      if (!linhasPreenchidas()) desenharLinhas();
     });
   }
   function estatisticas() {
@@ -66,7 +67,7 @@
     });
     aviso('');
     $('crumb').textContent = { alunos: 'Alunos', professores: 'Professores', turmas: 'Turmas', criar: 'Criar contas' }[nome] || '';
-    if (nome === 'criar') ajuda();
+    if (nome === 'criar') { ajuda(); if (!$('c-linhas').firstChild || !linhasPreenchidas()) desenharLinhas(); }
   }
   $('abas').addEventListener('click', function (ev) {
     var b = ev.target.closest('button[data-aba]'); if (b) mudarAba(b.getAttribute('data-aba'));
@@ -205,22 +206,98 @@
 
   // ===== Criar contas =====
   function ajuda() {
-    $('c-ajuda').innerHTML = $('c-papel').value === 'aluno'
-      ? 'Formato: <code>matrícula ; nome ; turma</code>. Ex.: <code>2026001 ; Ana Souza ; 1A</code>. A turma deve existir (veja a aba Turmas).'
-      : 'Formato: <code>e-mail ; nome ; turmas</code>. Separe várias turmas com <code>|</code>. Ex.: <code>marta@escola.com ; Marta Lima ; 1A|2A</code>.';
-    $('c-texto').placeholder = $('c-papel').value === 'aluno' ? '2026001 ; Ana Souza ; 1A' : 'marta@escola.com ; Marta Lima ; 1A|2A';
+    $('c-ajuda').textContent = $('c-papel').value === 'aluno'
+      ? 'Preencha matrícula, nome e turma de cada aluno. A turma deve existir (veja a aba Turmas). Enter na última linha adiciona outra pessoa.'
+      : 'Preencha e-mail e nome e marque as turmas de cada professor. Enter na última linha adiciona outra pessoa.';
   }
-  $('c-papel').addEventListener('change', function () { ajuda(); limparPrevia(); });
-  $('c-texto').addEventListener('input', limparPrevia);
+  $('c-papel').addEventListener('change', function () { ajuda(); limparPrevia(); desenharLinhas(); });
   function limparPrevia() { S.previa = null; $('c-previa').innerHTML = ''; $('btn-criar').disabled = true; }
-  $('btn-limpar').addEventListener('click', function () { $('c-texto').value = ''; limparPrevia(); $('c-resultado').innerHTML = ''; });
+  $('btn-limpar').addEventListener('click', function () { $('c-texto').value = ''; limparPrevia(); $('c-resultado').innerHTML = ''; desenharLinhas(); });
+
+  // ----- campos por pessoa (o sistema monta o texto "a;b;c" por baixo)
+  var limpo = function (s) { return String(s || '').replace(/[;\t\r\n|]+/g, ' ').trim(); };
+  function linhaHtml(papel, v) {
+    v = v || {};
+    var ts = S.turmas.map(function (t) { return t.nome; });
+    if (papel === 'aluno') {
+      if (v.turma && ts.indexOf(v.turma) === -1) ts.push(v.turma);
+      return '<div class="lin" data-papel="aluno">' +
+        '<input class="f-id" placeholder="Matrícula (ex.: 2026001)" aria-label="Matrícula" autocomplete="off" value="' + esc(v.id || '') + '">' +
+        '<input class="f-nome" placeholder="Nome completo" aria-label="Nome" autocomplete="off" value="' + esc(v.nome || '') + '">' +
+        '<select class="f-turma" aria-label="Turma"><option value="">Turma…</option>' +
+        ts.map(function (n) { return '<option' + (n === v.turma ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select>' +
+        '<button type="button" class="rm" aria-label="Remover pessoa" title="Remover">×</button></div>';
+    }
+    var marc = v.turmas || [];
+    marc.forEach(function (n) { if (ts.indexOf(n) === -1) ts.push(n); });
+    return '<div class="lin" data-papel="professor">' +
+      '<input class="f-id" type="email" placeholder="E-mail" aria-label="E-mail" autocomplete="off" value="' + esc(v.id || '') + '">' +
+      '<input class="f-nome" placeholder="Nome completo" aria-label="Nome" autocomplete="off" value="' + esc(v.nome || '') + '">' +
+      '<div class="f-turmas" role="group" aria-label="Turmas">' +
+      (ts.length ? ts.map(function (n) {
+        return '<label class="tk"><input type="checkbox" value="' + esc(n) + '"' + (marc.indexOf(n) !== -1 ? ' checked' : '') + '> ' + esc(n) + '</label>';
+      }).join('') : '<span class="sem">Nenhuma turma criada ainda</span>') + '</div>' +
+      '<button type="button" class="rm" aria-label="Remover pessoa" title="Remover">×</button></div>';
+  }
+  function addLinha(v, foco) {
+    var d = document.createElement('div');
+    d.innerHTML = linhaHtml($('c-papel').value, v);
+    var el = d.firstChild;
+    $('c-linhas').appendChild(el);
+    if (foco) el.querySelector('input').focus();
+  }
+  function desenharLinhas() {
+    $('c-linhas').innerHTML = '';
+    for (var i = 0; i < 3; i++) addLinha();
+  }
+  function textosDasLinhas() {
+    var out = [];
+    Array.prototype.forEach.call($('c-linhas').querySelectorAll('.lin'), function (el) {
+      var id = limpo(el.querySelector('.f-id').value), nome = limpo(el.querySelector('.f-nome').value), tu;
+      if (el.getAttribute('data-papel') === 'aluno') tu = limpo(el.querySelector('.f-turma').value);
+      else tu = Array.prototype.map.call(el.querySelectorAll('.f-turmas input:checked'), function (x) { return limpo(x.value); }).join('|');
+      if (id || nome || tu) out.push(id + ' ; ' + nome + ' ; ' + tu);
+    });
+    return out;
+  }
+  function linhasPreenchidas() { return textosDasLinhas().length > 0; }
+  $('btn-add').addEventListener('click', function () { addLinha(null, true); limparPrevia(); });
+  $('c-linhas').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.rm'); if (!b) return;
+    b.closest('.lin').remove();
+    if (!$('c-linhas').firstChild) addLinha();
+    limparPrevia();
+  });
+  $('c-linhas').addEventListener('input', limparPrevia);
+  $('c-linhas').addEventListener('change', limparPrevia);
+  $('c-linhas').addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' || ev.target.tagName !== 'INPUT' || ev.target.type === 'checkbox') return;
+    ev.preventDefault();
+    var lin = ev.target.closest('.lin');
+    if (!lin.nextElementSibling) addLinha(null, true);
+    else lin.nextElementSibling.querySelector('input').focus();
+  });
+  $('btn-importar').addEventListener('click', function () {
+    var papel = $('c-papel').value, linhas = $('c-texto').value.split(/\r?\n/).filter(function (l) { return l.trim(); });
+    if (linhas.length && /^(matr[ií]cula|e-?mail)$/i.test(dividir(linhas[0])[0])) linhas.shift();
+    if (!linhas.length) return;
+    if (!linhasPreenchidas()) $('c-linhas').innerHTML = '';
+    linhas.forEach(function (l) {
+      var c = dividir(l);
+      addLinha(papel === 'aluno'
+        ? { id: c[0], nome: c[1], turma: c[2] }
+        : { id: c[0], nome: c[1], turmas: (c[2] || '').split('|').map(function (x) { return x.trim(); }).filter(Boolean) });
+    });
+    $('c-texto').value = ''; limparPrevia();
+    $('c-linhas').parentNode.querySelector('details.lote').open = false;
+  });
 
   function dividir(linha) {
     var sep = linha.indexOf('\t') !== -1 ? '\t' : (linha.indexOf(';') !== -1 ? ';' : ',');
     return linha.split(sep).map(function (x) { return x.trim().replace(/^"|"$/g, '').trim(); });
   }
   $('btn-conferir').addEventListener('click', function () {
-    var papel = $('c-papel').value, linhas = $('c-texto').value.split(/\r?\n/).filter(function (l) { return l.trim(); });
+    var papel = $('c-papel').value, linhas = textosDasLinhas();
     $('c-resultado').innerHTML = ''; aviso('');
     if (linhas.length && /^(matr[ií]cula|e-?mail)$/i.test(dividir(linhas[0])[0])) linhas.shift();
     var porNome = {};
@@ -253,7 +330,7 @@
       if (it.erros.length) erros++;
       itens.push(it);
     });
-    if (!itens.length) { $('c-previa').innerHTML = '<div class="warn-box">Nada para conferir. Cole ou digite as linhas.</div>'; return; }
+    if (!itens.length) { $('c-previa').innerHTML = '<div class="warn-box">Nada para conferir. Preencha ao menos uma pessoa.</div>'; return; }
     if (itens.length > 500) { $('c-previa').innerHTML = '<div class="msg-error">Máximo de 500 pessoas por vez.</div>'; return; }
     var ok = itens.length - erros;
     $('c-previa').innerHTML = '<div class="box"><p><strong>' + itens.length + '</strong> linha(s): <strong>' + ok + '</strong> válida(s)' +
@@ -296,7 +373,7 @@
       });
     }
     function fim() {
-      ocupar(false); S.previa = null; $('btn-criar').disabled = true; $('btn-criar').textContent = 'Criar contas'; $('c-texto').value = ''; $('c-previa').innerHTML = '';
+      ocupar(false); S.previa = null; $('btn-criar').disabled = true; $('btn-criar').textContent = 'Criar contas'; $('c-texto').value = ''; $('c-previa').innerHTML = ''; desenharLinhas();
       folha(feitos); carregar();
     }
     proximo();
