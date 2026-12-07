@@ -3,24 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chat · Resenha Club</title>
+<title>Chat · AlexandrIA</title>
 <link rel="stylesheet" href="../assets/css/base.css">
 <link rel="stylesheet" href="../assets/css/chat.css">
 </head>
 <body>
 
-<section class="app" id="tela-chat" data-guard hidden>
-  <header class="top">
-    <div class="brand">Resenha Club<small>Assistente de estudo dos livros da escola</small></div>
-    <div class="right"><span id="quem"></span><button type="button" id="btn-sair">Sair</button></div>
-  </header>
-  <div class="msgs" id="msgs" role="log" aria-live="polite" aria-label="Conversa"></div>
-  <form class="composer" id="form-msg">
-    <textarea id="txt" rows="1" maxlength="1000" placeholder="Pergunte sobre um livro do acervo…" aria-label="Sua pergunta"></textarea>
-    <button class="primary" id="btn-enviar" type="submit">Enviar</button>
-  </form>
-  <p class="hint">Não escreva dados pessoais (telefone, e-mail, CPF). O professor da sua turma pode ler estas conversas.<span class="cnt" id="cnt">0/1000</span></p>
-</section>
+<div class="shell" data-guard hidden>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="mark"><span class="book-logo" role="img" aria-label="Livro aberto">
+<svg viewBox="0 0 120 82" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path class="book-cover" d="M9 17 Q31 8 58 22 L58 70 Q32 56 9 66 Z"/>
+  <path class="book-cover" d="M111 17 Q89 8 62 22 L62 70 Q88 56 111 66 Z"/>
+  <path class="book-page-left" d="M14 20 Q34 14 56 27 L56 64 Q34 53 14 61 Z"/>
+  <g class="book-turn">
+    <path class="book-page-right" d="M106 20 Q86 14 64 27 L64 64 Q86 53 106 61 Z"/>
+    <path class="book-page-line" d="M70 34 Q86 27 99 31 M70 42 Q86 35 99 39 M70 50 Q86 43 99 47"/>
+  </g>
+  <path class="book-spine" d="M60 23 L60 71"/>
+  <path class="book-page-line" d="M21 31 Q37 27 50 34 M21 40 Q37 36 50 43 M21 49 Q37 45 50 52"/>
+  <path class="book-base" d="M7 68 Q33 60 59 75 Q86 60 113 68"/>
+</svg>
+</span></div><h1>ALEXANDRIA</h1><small>ASSISTENTE DE ESTUDO</small></div>
+    <div class="profile"><div class="avatar" id="avatar">?</div><div><b id="quem"></b><small>Ambiente do aluno</small></div></div>
+    <div class="nav-label">NAVEGAÇÃO</div>
+    <nav class="nav" aria-label="Menu"><button class="active" type="button" aria-current="page"><span>✧</span>Assistente de estudo</button></nav>
+    <div class="side-foot">◇ Estude com os livros da escola ◇</div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div><button class="btn mobile-menu" id="menuBtn" type="button" aria-label="Abrir menu">☰</button> <span class="crumb">Resenha Club　/　<span id="crumb">Assistente de estudo</span></span></div>
+      <div class="top-actions"><button id="btn-sair" class="primary" type="button">Sair</button></div>
+    </header>
+    <div class="content">
+      <div class="student-chat-wrap">
+        <header class="student-chat-intro">
+          <div class="eyebrow">Resenha Club · Pesquisa escolar</div>
+          <h1>✧ Assistente de estudo</h1>
+          <p>Faça perguntas sobre os livros do acervo da escola. As respostas são fundamentadas nesses livros.</p>
+        </header>
+        <div class="chat-body">
+          <aside class="rail" aria-label="Retrato de Platão, que muda conforme a conversa">
+            <div class="portrait"><img class="plato-portrait" id="platao-img" src="../assets/img/platao-repouso.png" alt="Platão em repouso"></div>
+            <div class="rail-caption">Platão · Assistente</div>
+          </aside>
+          <div class="chat-messages" id="msgs" role="log" aria-live="polite" aria-label="Conversa"></div>
+        </div>
+        <form class="composer" id="form-msg">
+          <textarea id="txt" rows="1" maxlength="1000" placeholder="Pergunte sobre um livro…" aria-label="Sua pergunta"></textarea>
+          <button class="primary" id="btn-enviar" type="submit">Enviar</button>
+        </form>
+        <p class="hint">Não escreva dados pessoais (telefone, e-mail, CPF). O professor da sua turma pode ler estas conversas.<span class="cnt" id="cnt">0/1000</span></p>
+      </div>
+    </div>
+  </main>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../assets/js/config.js"></script>

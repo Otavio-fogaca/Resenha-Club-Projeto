@@ -3,42 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Entrar · Resenha Club</title>
+<title>Entrar AlexandrIA</title>
 <link rel="stylesheet" href="assets/css/base.css">
 </head>
 <body>
 
-<section class="login" id="tela-login" hidden>
-  <div class="card">
-    <h1>Resenha Club</h1>
-    <p>Entre com a sua matrícula (alunos) ou e-mail (professores e escola) e a senha.</p>
-    <form id="form-login">
-      <label for="login">Matrícula ou e-mail</label>
-      <input id="login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
-      <label for="senha">Senha</label>
-      <input id="senha" type="password" autocomplete="current-password" required>
-      <button class="primary" type="submit" id="btn-entrar">Entrar</button>
-      <div class="erro" id="erro-login" role="alert" hidden></div>
-    </form>
-    <p class="foot">Esqueceu a senha? Peça uma nova à coordenação da escola.</p>
-  </div>
-</section>
-
-<section class="login" id="tela-troca" hidden>
-  <div class="card">
-    <h1>Crie sua senha</h1>
-    <p><span id="quem"></span> Esta é a sua primeira entrada (ou a senha foi redefinida). Escolha uma senha nova, só sua.</p>
-    <form id="form-troca">
-      <label for="nova1">Nova senha (mínimo 8 caracteres)</label>
-      <input id="nova1" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
-      <label for="nova2">Repita a nova senha</label>
-      <input id="nova2" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
-      <button class="primary" type="submit" id="btn-troca">Salvar e continuar</button>
-      <div class="erro" id="erro-troca" role="alert" hidden></div>
-      <button type="button" id="btn-sair-troca">Sair</button>
-    </form>
-  </div>
-</section>
+<div class="login-screen">
+  <section class="login-art">
+    <div>
+      <div class="temple"><span class="book-logo" role="img" aria-label="Livro aberto">
+<svg viewBox="0 0 120 82" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path class="book-cover" d="M9 17 Q31 8 58 22 L58 70 Q32 56 9 66 Z"/>
+  <path class="book-cover" d="M111 17 Q89 8 62 22 L62 70 Q88 56 111 66 Z"/>
+  <path class="book-page-left" d="M14 20 Q34 14 56 27 L56 64 Q34 53 14 61 Z"/>
+  <g class="book-turn">
+    <path class="book-page-right" d="M106 20 Q86 14 64 27 L64 64 Q86 53 106 61 Z"/>
+    <path class="book-page-line" d="M70 34 Q86 27 99 31 M70 42 Q86 35 99 39 M70 50 Q86 43 99 47"/>
+  </g>
+  <path class="book-spine" d="M60 23 L60 71"/>
+  <path class="book-page-line" d="M21 31 Q37 27 50 34 M21 40 Q37 36 50 43 M21 49 Q37 45 50 52"/>
+  <path class="book-base" d="M7 68 Q33 60 59 75 Q86 60 113 68"/>
+</svg>
+</span></div>
+      <h1>ALEXANDRIA</h1>
+      <p>Pergunte sobre os livros da sua escola e estude com respostas fundamentadas no acervo.</p>
+      <div class="rule">◇ ━━━━━ ◇</div>
+    </div>
+  </section>
+  <section class="login-form-wrap">
+    <div class="login-box" id="tela-login" hidden>
+      <h2>Acesse sua conta</h2>
+      <p>Alunos entram com a matrícula; professores e escola, com o e-mail.</p>
+      <form id="form-login">
+        <label for="login">Matrícula ou e-mail</label>
+        <input id="login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        <label for="senha">Senha</label>
+        <input id="senha" type="password" autocomplete="current-password" required>
+        <button class="primary" type="submit" id="btn-entrar">Acessar a plataforma　→</button>
+        <div class="erro" id="erro-login" role="alert" hidden></div>
+      </form>
+      <p class="foot">Esqueceu a senha? Peça uma nova à coordenação da escola.</p>
+    </div>
+    <div class="login-box" id="tela-troca" hidden>
+      <h2>Crie sua senha</h2>
+      <p><span id="quem"></span> Esta é a sua primeira entrada (ou a senha foi redefinida). Escolha uma senha nova, só sua.</p>
+      <form id="form-troca">
+        <label for="nova1">Nova senha (mínimo 8 caracteres)</label>
+        <input id="nova1" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+        <label for="nova2">Repita a nova senha</label>
+        <input id="nova2" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+        <button class="primary" type="submit" id="btn-troca">Salvar e continuar</button>
+        <div class="erro" id="erro-troca" role="alert" hidden></div>
+        <button type="button" id="btn-sair-troca" class="link">Sair</button>
+      </form>
+    </div>
+  </section>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="assets/js/config.js"></script>

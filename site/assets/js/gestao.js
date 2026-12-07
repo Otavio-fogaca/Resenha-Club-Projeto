@@ -13,6 +13,7 @@
   function iniciar(cliente, perfil, user) {
     sb = cliente;
     $('quem').textContent = perfil.nome || user.email;
+    U.avatar(perfil.nome || user.email);
     mudarAba('alunos');
     carregar();
   }
@@ -37,8 +38,14 @@
       S.profs = perfis.filter(function (p) { return p.papel === 'professor'; });
       S.vinc = {};
       (res[2].data || []).forEach(function (v) { (S.vinc[v.professor_id] = S.vinc[v.professor_id] || []).push(v.turma_id); });
-      preencherTurmas(); desenharAlunos(); desenharProfs(); desenharTurmas();
+      preencherTurmas(); desenharAlunos(); desenharProfs(); desenharTurmas(); estatisticas();
     });
+  }
+  function estatisticas() {
+    $('st-alunos').textContent = S.alunos.filter(function (a) { return a.ativo !== false; }).length;
+    $('st-profs').textContent = S.profs.length;
+    $('st-turmas').textContent = S.turmas.length;
+    $('st-prov').textContent = S.alunos.concat(S.profs).filter(function (p) { return p.precisa_trocar_senha && p.ativo !== false; }).length;
   }
   var nomeTurma = function (id) {
     var t = S.turmas.find(function (x) { return x.id === id; });
@@ -58,6 +65,7 @@
       b.setAttribute('aria-selected', b.getAttribute('data-aba') === nome ? 'true' : 'false');
     });
     aviso('');
+    $('crumb').textContent = { alunos: 'Alunos', professores: 'Professores', turmas: 'Turmas', criar: 'Criar contas' }[nome] || '';
     if (nome === 'criar') ajuda();
   }
   $('abas').addEventListener('click', function (ev) {

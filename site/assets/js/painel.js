@@ -9,6 +9,7 @@
   function iniciar(cliente, perfil, user) {
     sb = cliente;
     $('quem').textContent = perfil.nome || user.email;
+    U.avatar(perfil.nome || user.email);
     iniciarDados(false);
   }
   function iniciarDados(manter) {
@@ -24,6 +25,8 @@
       preencherAlunos();
       if (manter) $('f-aluno').value = al;
       desenharChips();
+      $('st-turmas').textContent = S.turmas.length;
+      $('st-alunos').textContent = S.alunos.filter(function (a) { return a.ativo !== false; }).length;
       buscar(true);
     });
   }
@@ -71,19 +74,32 @@
     return t ? t.nome : '—';
   };
 
+  // Filtros comuns à lista e ao contador de alertas
+  function aplicarFiltros(q, comStatus) {
+    if ($('f-turma').value) q = q.eq('turma_id', Number($('f-turma').value));
+    if ($('f-aluno').value) q = q.eq('aluno_id', $('f-aluno').value);
+    if (comStatus && $('f-status').value) q = q.eq('status', $('f-status').value);
+    if ($('f-de').value) q = q.gte('criada_em', new Date($('f-de').value + 'T00:00:00').toISOString());
+    if ($('f-ate').value) q = q.lte('criada_em', new Date($('f-ate').value + 'T23:59:59.999').toISOString());
+    return q;
+  }
+  function contarAlertas() {
+    var q = sb.from('mensagens').select('id', { count: 'exact', head: true })
+      .eq('origem', 'aluno').in('status', ['bloqueado', 'retido_saida', 'sem_fonte']);
+    aplicarFiltros(q, false).then(function (r) {
+      $('st-alertas').textContent = (r.error || r.count == null) ? '—' : r.count;
+    });
+  }
+
   // ===== Consulta =====
   function buscar(zerar) {
     if (S.carregando) return;
     S.carregando = true;
-    if (zerar) { S.pagina = 0; S.rows = []; }
+    if (zerar) { S.pagina = 0; S.rows = []; contarAlertas(); }
     var q = sb.from('mensagens')
       .select('id,sessao,aluno_id,turma_id,pergunta,resposta,status,criada_em', { count: 'exact' })
       .eq('origem', 'aluno');
-    if ($('f-turma').value) q = q.eq('turma_id', Number($('f-turma').value));
-    if ($('f-aluno').value) q = q.eq('aluno_id', $('f-aluno').value);
-    if ($('f-status').value) q = q.eq('status', $('f-status').value);
-    if ($('f-de').value) q = q.gte('criada_em', new Date($('f-de').value + 'T00:00:00').toISOString());
-    if ($('f-ate').value) q = q.lte('criada_em', new Date($('f-ate').value + 'T23:59:59.999').toISOString());
+    q = aplicarFiltros(q, true);
     q = q.order('criada_em', { ascending: $('f-ordem').value === 'asc' })
          .range(S.pagina * PAGINA, S.pagina * PAGINA + PAGINA - 1);
     q.then(function (r) {
@@ -109,6 +125,7 @@
 
   function desenhar() {
     var v = visiveis();
+    $('st-perguntas').textContent = S.total;
     var resumo = '<strong>' + S.total + '</strong> mensagem(ns) no filtro';
     if (v.length !== S.rows.length) resumo += ' · <strong>' + v.length + '</strong> com o texto buscado';
     $('resumo').innerHTML = resumo + ' · ' + S.rows.length + ' carregada(s)';
@@ -162,6 +179,7 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   });
+
 
   Auth.exigir(['professor'], iniciar);
 })();

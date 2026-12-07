@@ -3,27 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Painel do professor · Resenha Club</title>
+<title>Painel do professor · AlexandrIA</title>
 <link rel="stylesheet" href="../assets/css/base.css">
 <link rel="stylesheet" href="../assets/css/painel.css">
 </head>
 <body>
 
-<div class="topbar" id="topbar" data-guard hidden>
-  <div class="wrap">
-    <div class="brand">Resenha Club<small>Painel do professor</small></div>
-    <div class="who-am-i"><span id="quem"></span><button id="btn-sair" type="button">Sair</button></div>
-  </div>
-</div>
-
-<main class="wrap">
-
-  <section id="tela-painel" data-guard hidden>
-    <div class="minhas">
-      <span class="lbl">Suas turmas</span>
-      <div class="chips" id="minhas-turmas" aria-label="Turmas atribuídas ao seu perfil"></div>
-    </div>
-
+<div class="shell" data-guard hidden>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="mark"><span class="book-logo" role="img" aria-label="Livro aberto">
+<svg viewBox="0 0 120 82" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path class="book-cover" d="M9 17 Q31 8 58 22 L58 70 Q32 56 9 66 Z"/>
+  <path class="book-cover" d="M111 17 Q89 8 62 22 L62 70 Q88 56 111 66 Z"/>
+  <path class="book-page-left" d="M14 20 Q34 14 56 27 L56 64 Q34 53 14 61 Z"/>
+  <g class="book-turn">
+    <path class="book-page-right" d="M106 20 Q86 14 64 27 L64 64 Q86 53 106 61 Z"/>
+    <path class="book-page-line" d="M70 34 Q86 27 99 31 M70 42 Q86 35 99 39 M70 50 Q86 43 99 47"/>
+  </g>
+  <path class="book-spine" d="M60 23 L60 71"/>
+  <path class="book-page-line" d="M21 31 Q37 27 50 34 M21 40 Q37 36 50 43 M21 49 Q37 45 50 52"/>
+  <path class="book-base" d="M7 68 Q33 60 59 75 Q86 60 113 68"/>
+</svg>
+</span></div><h1>ALEXANDRIA</h1><small>ASSISTENTE DE ESTUDO</small></div>
+    <div class="profile"><div class="avatar" id="avatar">?</div><div><b id="quem"></b><small>Ambiente do professor</small></div></div>
+    <div class="nav-label">NAVEGAÇÃO</div>
+    <nav class="nav" aria-label="Menu"><button class="active" type="button" aria-current="page"><span>▧</span>Conversas dos alunos</button></nav>
+    <div class="side-foot">◇ Estude com os livros da escola ◇</div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div><button class="btn mobile-menu" id="menuBtn" type="button" aria-label="Abrir menu">☰</button> <span class="crumb">Resenha Club　/　<span id="crumb">Conversas dos alunos</span></span></div>
+      <div class="top-actions"><button id="btn-sair" class="primary" type="button">Sair</button></div>
+    </header>
+    <div class="content">
+      <div class="eyebrow">Ambiente do professor</div>
+      <h1 class="page-title">Conversas dos alunos</h1>
+      <p class="subtitle">Acompanhe as perguntas e respostas das suas turmas.</p>
+      <section class="hero"><div class="laurel">❧</div>
+        <div class="eyebrow">Estudar é perguntar</div>
+        <h2>Veja como seus alunos usam o acervo.</h2>
+        <p>Filtre por turma, aluno e situação para encontrar dúvidas frequentes e perguntas sem resposta nos livros.</p>
+      </section>
+      <div class="grid">
+        <div class="stat" style="--accent:#b58b54"><div class="label">Turmas</div><strong id="st-turmas">—</strong><small>Atribuídas a você</small></div>
+        <div class="stat" style="--accent:#617f9c"><div class="label">Alunos ativos</div><strong id="st-alunos">—</strong><small>Nas suas turmas</small></div>
+        <div class="stat" style="--accent:#183b5a"><div class="label">Perguntas</div><strong id="st-perguntas">—</strong><small>No filtro atual</small></div>
+        <div class="stat" style="--accent:#a65d43"><div class="label">Alertas</div><strong id="st-alertas">—</strong><small>Bloqueadas, retidas ou sem fonte</small></div>
+      </div>
+      <section class="section">
+        <div class="section-head"><h3>Suas turmas</h3><span class="ornament">◇ ━ ◇</span></div>
+        <div class="section-body"><div class="chips" id="minhas-turmas" aria-label="Turmas atribuídas ao seu perfil"></div></div>
+      </section>
+      <section class="section">
+        <div class="section-head"><h3>Conversas</h3><span class="ornament">◇ ━ ◇</span></div>
+        <div class="section-body">
     <div class="filters">
       <div>
         <label for="f-turma">Turma</label>
@@ -64,6 +97,7 @@
       </div>
     </div>
 
+
     <div class="toolbar">
       <div class="summary" id="resumo" aria-live="polite"></div>
       <span><button type="button" id="btn-atualizar">Atualizar</button> <button type="button" id="btn-csv">Baixar CSV</button></span>
@@ -72,9 +106,11 @@
     <div class="list" id="lista"></div>
     <button type="button" class="loadmore" id="btn-mais" hidden>Carregar mais</button>
     <p class="foot">Mostra apenas as conversas das turmas atribuídas ao seu perfil. Os dados pessoais digitados pelos alunos (e-mail, telefone, cartão, CPF) são mascarados antes de serem gravados.</p>
-</section>
-
-</main>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../assets/js/config.js"></script>

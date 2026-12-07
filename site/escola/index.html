@@ -3,30 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gestão da escola · Resenha Club</title>
+<title>Gestão da escola · AlexandrIA</title>
 <link rel="stylesheet" href="../assets/css/base.css">
 <link rel="stylesheet" href="../assets/css/gestao.css">
 </head>
 <body>
 
-<div class="topbar" id="topbar" data-guard hidden>
-  <div class="wrap">
-    <div class="brand">Resenha Club<small>Gestão da escola</small></div>
-    <div class="who-am-i"><span id="quem"></span><button id="btn-sair" type="button">Sair</button></div>
-  </div>
-</div>
-
-<main class="wrap">
-
-  <section id="tela-painel" data-guard hidden>
-    <div class="tabs" role="tablist" id="abas">
-      <button type="button" role="tab" data-aba="alunos" aria-selected="true">Alunos</button>
-      <button type="button" role="tab" data-aba="professores" aria-selected="false">Professores</button>
-      <button type="button" role="tab" data-aba="turmas" aria-selected="false">Turmas</button>
-      <button type="button" role="tab" data-aba="criar" aria-selected="false">Criar contas</button>
-    </div>
-    <div id="aviso" class="no-print" role="status" aria-live="polite"></div>
-
+<div class="shell" data-guard hidden>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="mark"><span class="book-logo" role="img" aria-label="Livro aberto">
+<svg viewBox="0 0 120 82" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path class="book-cover" d="M9 17 Q31 8 58 22 L58 70 Q32 56 9 66 Z"/>
+  <path class="book-cover" d="M111 17 Q89 8 62 22 L62 70 Q88 56 111 66 Z"/>
+  <path class="book-page-left" d="M14 20 Q34 14 56 27 L56 64 Q34 53 14 61 Z"/>
+  <g class="book-turn">
+    <path class="book-page-right" d="M106 20 Q86 14 64 27 L64 64 Q86 53 106 61 Z"/>
+    <path class="book-page-line" d="M70 34 Q86 27 99 31 M70 42 Q86 35 99 39 M70 50 Q86 43 99 47"/>
+  </g>
+  <path class="book-spine" d="M60 23 L60 71"/>
+  <path class="book-page-line" d="M21 31 Q37 27 50 34 M21 40 Q37 36 50 43 M21 49 Q37 45 50 52"/>
+  <path class="book-base" d="M7 68 Q33 60 59 75 Q86 60 113 68"/>
+</svg>
+</span></div><h1>ALEXANDRIA</h1><small>ASSISTENTE DE ESTUDO</small></div>
+    <div class="profile"><div class="avatar" id="avatar">?</div><div><b id="quem"></b><small>Gestão da escola</small></div></div>
+    <div class="nav-label">NAVEGAÇÃO</div>
+    <nav class="nav" id="abas" aria-label="Menu">
+      <button type="button" data-aba="alunos" aria-selected="true"><span>♙</span>Alunos</button>
+      <button type="button" data-aba="professores" aria-selected="false"><span>▤</span>Professores</button>
+      <button type="button" data-aba="turmas" aria-selected="false"><span>▦</span>Turmas</button>
+      <button type="button" data-aba="criar" aria-selected="false"><span>＋</span>Criar contas</button>
+    </nav>
+    <div class="side-foot">◇ Estude com os livros da escola ◇</div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div><button class="btn mobile-menu" id="menuBtn" type="button" aria-label="Abrir menu">☰</button> <span class="crumb">Resenha Club　/　<span id="crumb">Alunos</span></span></div>
+      <div class="top-actions"><button id="btn-sair" class="primary" type="button">Sair</button></div>
+    </header>
+    <div class="content">
+      <div class="eyebrow">Gestão da escola</div>
+      <h1 class="page-title">Contas e turmas</h1>
+      <p class="subtitle">Crie turmas e contas, desative acessos e redefina senhas.</p>
+      <div class="grid no-print">
+        <div class="stat" style="--accent:#183b5a"><div class="label">Alunos ativos</div><strong id="st-alunos">—</strong><small>Com acesso liberado</small></div>
+        <div class="stat" style="--accent:#617f9c"><div class="label">Professores</div><strong id="st-profs">—</strong><small>Cadastrados</small></div>
+        <div class="stat" style="--accent:#b58b54"><div class="label">Turmas</div><strong id="st-turmas">—</strong><small>Na escola</small></div>
+        <div class="stat" style="--accent:#a65d43"><div class="label">Senha provisória</div><strong id="st-prov">—</strong><small>Ainda não trocaram</small></div>
+      </div>
+      <div id="aviso" class="no-print" role="status" aria-live="polite"></div>
     <!-- Alunos -->
     <div class="panel" id="aba-alunos">
       <div class="box">
@@ -79,10 +103,11 @@
       <div id="c-resultado"></div>
     </div>
 
-    <p class="foot">Todas as alterações ficam registradas na auditoria. As senhas não são guardadas em nenhum lugar: anote ou imprima a folha de acessos antes de fechar a página.</p>
-</section>
 
-</main>
+    <p class="foot">Todas as alterações ficam registradas na auditoria. As senhas não são guardadas em nenhum lugar: anote ou imprima a folha de acessos antes de fechar a página.</p>
+    </div>
+  </main>
+</div>
 
 <dialog id="dlg">
   <h2 style="font-size:18px;margin:0 0 8px" id="dlg-titulo"></h2>
