@@ -1,0 +1,78 @@
+/* Resenha Club · estilos comuns a todas as páginas */
+:root {
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --text: #1d2327;
+  --muted: #5d676e;
+  --border: #dcd9d0;
+  --accent: #1f5f4a;
+  --accent-ink: #ffffff;
+  --user-bg: #1f5f4a;
+  --user-ink: #ffffff;
+  --ok-bg: #e2f1e8;   --ok-ink: #17503a;
+  --warn-bg: #fbefd2; --warn-ink: #6d4b00;
+  --bad-bg: #f8dcd8;  --bad-ink: #7a2018;
+  --focus: #2563eb;
+}
+:root[data-theme="dark"] { color-scheme: dark; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14181a; --surface: #1c2124; --text: #e8ebec; --muted: #9aa5ab;
+    --border: #313a3f; --accent: #5fb895; --accent-ink: #0d1f18;
+    --user-bg: #2d6f58; --user-ink: #ffffff;
+    --ok-bg: #1d3a2d;   --ok-ink: #a9e2c5;
+    --warn-bg: #3d3115; --warn-ink: #f0d58f;
+    --bad-bg: #432421;  --bad-ink: #f3b8b1;
+    --focus: #7aa7ff;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+button, .btn {
+  font: inherit; cursor: pointer; border-radius: 10px; padding: 8px 14px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+}
+button:hover { border-color: var(--muted); }
+.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.primary:hover { filter: brightness(1.08); border-color: var(--accent); }
+button:disabled { opacity: .55; cursor: default; }
+
+label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; }
+input, select, textarea {
+  width: 100%; font: inherit; color: var(--text); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px;
+}
+
+.erro, .msg-error { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--bad-bg); color: var(--bad-ink); font-size: 14px; }
+.ok-box { padding: 10px 12px; border-radius: 10px; background: var(--ok-bg); color: var(--ok-ink); font-size: 14px; margin: 12px 0; }
+.warn-box { padding: 10px 12px; border-radius: 10px; background: var(--warn-bg); color: var(--warn-ink); font-size: 14px; margin: 12px 0; }
+
+/* Tela de login e troca de senha */
+.login { max-width: 380px; margin: 0 auto; padding: 56px 16px 0; }
+.login .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+.login h1 { font-size: 22px; margin: 0 0 4px; }
+.login p { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+.login button { width: 100%; margin-top: 18px; }
+.login .link { margin-top: 8px; }
+
+/* Barra superior e marca */
+.wrap { max-width: 920px; margin: 0 auto; padding: 0 16px 48px; }
+.topbar { border-bottom: 1px solid var(--border); background: var(--surface); }
+.topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; padding-bottom: 12px; }
+.brand { font-weight: 700; letter-spacing: .01em; }
+.brand small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
+.who-am-i { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--muted); }
+
+/* Blocos usados por mais de uma página */
+.summary { font-size: 14px; color: var(--muted); margin: 4px 0 8px; }
+.summary strong { color: var(--text); }
+.list { display: grid; gap: 10px; }
+.empty { text-align: center; color: var(--muted); padding: 32px 0; }
+.foot { margin-top: 28px; font-size: 12px; color: var(--muted); }

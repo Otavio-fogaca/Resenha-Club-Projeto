@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestão da escola · Resenha Club</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/gestao.css">
+</head>
+<body>
+
+<div class="topbar" id="topbar" data-guard hidden>
+  <div class="wrap">
+    <div class="brand">Resenha Club<small>Gestão da escola</small></div>
+    <div class="who-am-i"><span id="quem"></span><button id="btn-sair" type="button">Sair</button></div>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <section id="tela-painel" data-guard hidden>
+    <div class="tabs" role="tablist" id="abas">
+      <button type="button" role="tab" data-aba="alunos" aria-selected="true">Alunos</button>
+      <button type="button" role="tab" data-aba="professores" aria-selected="false">Professores</button>
+      <button type="button" role="tab" data-aba="turmas" aria-selected="false">Turmas</button>
+      <button type="button" role="tab" data-aba="criar" aria-selected="false">Criar contas</button>
+    </div>
+    <div id="aviso" class="no-print" role="status" aria-live="polite"></div>
+
+    <!-- Alunos -->
+    <div class="panel" id="aba-alunos">
+      <div class="box">
+        <div class="row">
+          <div><label for="a-turma">Turma</label><select id="a-turma"><option value="">Todas</option></select></div>
+          <div><label for="a-busca">Buscar (nome ou matrícula)</label><input id="a-busca" type="search"></div>
+        </div>
+      </div>
+      <div class="summary" id="a-resumo"></div>
+      <div class="list" id="a-lista"></div>
+    </div>
+
+    <!-- Professores -->
+    <div class="panel" id="aba-professores" hidden>
+      <div class="summary" id="p-resumo"></div>
+      <div class="list" id="p-lista"></div>
+    </div>
+
+    <!-- Turmas -->
+    <div class="panel" id="aba-turmas" hidden>
+      <form class="box" id="form-turma">
+        <div class="row">
+          <div><label for="t-nome">Nome da turma</label><input id="t-nome" maxlength="40" required placeholder="Ex.: 2B"></div>
+          <div><label for="t-ano">Ano letivo</label><input id="t-ano" type="number" min="2000" max="2100"></div>
+          <div><button class="primary" type="submit" id="btn-turma" style="margin-top:12px">Criar turma</button></div>
+        </div>
+      </form>
+      <div class="list" id="t-lista"></div>
+    </div>
+
+    <!-- Criar contas -->
+    <div class="panel" id="aba-criar" hidden>
+      <div class="box no-print" id="criar-form">
+        <label for="c-papel">Tipo de conta</label>
+        <select id="c-papel" style="max-width:260px">
+          <option value="aluno">Alunos (login por matrícula)</option>
+          <option value="professor">Professores (login por e-mail)</option>
+        </select>
+        <label for="c-texto">Uma pessoa por linha (cole da planilha ou digite)</label>
+        <textarea id="c-texto" spellcheck="false"></textarea>
+        <p class="help" id="c-ajuda"></p>
+        <p class="help">As senhas são geradas aqui no navegador (10 caracteres) e aparecem uma única vez, na folha de acessos.</p>
+        <div class="bar">
+          <button type="button" id="btn-conferir">Conferir</button>
+          <button type="button" class="primary" id="btn-criar" disabled>Criar contas</button>
+          <button type="button" id="btn-limpar">Limpar</button>
+        </div>
+      </div>
+      <div id="c-previa"></div>
+      <div id="c-resultado"></div>
+    </div>
+
+    <p class="foot">Todas as alterações ficam registradas na auditoria. As senhas não são guardadas em nenhum lugar: anote ou imprima a folha de acessos antes de fechar a página.</p>
+</section>
+
+</main>
+
+<dialog id="dlg">
+  <h2 style="font-size:18px;margin:0 0 8px" id="dlg-titulo"></h2>
+  <div id="dlg-corpo"></div>
+  <div class="bar"><button type="button" id="dlg-copiar">Copiar</button><button type="button" class="primary" id="dlg-fechar">Fechar</button></div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/util.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/gestao.js"></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar · Resenha Club</title>
+<link rel="stylesheet" href="assets/css/base.css">
+</head>
+<body>
+
+<section class="login" id="tela-login" hidden>
+  <div class="card">
+    <h1>Resenha Club</h1>
+    <p>Entre com a sua matrícula (alunos) ou e-mail (professores e escola) e a senha.</p>
+    <form id="form-login">
+      <label for="login">Matrícula ou e-mail</label>
+      <input id="login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="senha">Senha</label>
+      <input id="senha" type="password" autocomplete="current-password" required>
+      <button class="primary" type="submit" id="btn-entrar">Entrar</button>
+      <div class="erro" id="erro-login" role="alert" hidden></div>
+    </form>
+    <p class="foot">Esqueceu a senha? Peça uma nova à coordenação da escola.</p>
+  </div>
+</section>
+
+<section class="login" id="tela-troca" hidden>
+  <div class="card">
+    <h1>Crie sua senha</h1>
+    <p><span id="quem"></span> Esta é a sua primeira entrada (ou a senha foi redefinida). Escolha uma senha nova, só sua.</p>
+    <form id="form-troca">
+      <label for="nova1">Nova senha (mínimo 8 caracteres)</label>
+      <input id="nova1" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+      <label for="nova2">Repita a nova senha</label>
+      <input id="nova2" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+      <button class="primary" type="submit" id="btn-troca">Salvar e continuar</button>
+      <div class="erro" id="erro-troca" role="alert" hidden></div>
+      <button type="button" id="btn-sair-troca">Sair</button>
+    </form>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/util.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/login.js"></script>
+</body>
+</html>

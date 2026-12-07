@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do professor · Resenha Club</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/painel.css">
+</head>
+<body>
+
+<div class="topbar" id="topbar" data-guard hidden>
+  <div class="wrap">
+    <div class="brand">Resenha Club<small>Painel do professor</small></div>
+    <div class="who-am-i"><span id="quem"></span><button id="btn-sair" type="button">Sair</button></div>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <section id="tela-painel" data-guard hidden>
+    <div class="minhas">
+      <span class="lbl">Suas turmas</span>
+      <div class="chips" id="minhas-turmas" aria-label="Turmas atribuídas ao seu perfil"></div>
+    </div>
+
+    <div class="filters">
+      <div>
+        <label for="f-turma">Turma</label>
+        <select id="f-turma"><option value="">Todas as turmas</option></select>
+      </div>
+      <div>
+        <label for="f-aluno">Aluno</label>
+        <select id="f-aluno"><option value="">Todos os alunos</option></select>
+      </div>
+      <div>
+        <label for="f-status">Situação</label>
+        <select id="f-status">
+          <option value="">Todas</option>
+          <option value="respondido">Respondida</option>
+          <option value="sem_fonte">Sem fonte no acervo</option>
+          <option value="bloqueado">Bloqueada</option>
+          <option value="retido_saida">Retida na saída</option>
+        </select>
+      </div>
+      <div>
+        <label for="f-ordem">Ordem</label>
+        <select id="f-ordem">
+          <option value="desc">Mais recentes</option>
+          <option value="asc">Mais antigas</option>
+        </select>
+      </div>
+      <div>
+        <label for="f-de">De</label>
+        <input id="f-de" type="date">
+      </div>
+      <div>
+        <label for="f-ate">Até</label>
+        <input id="f-ate" type="date">
+      </div>
+      <div class="wide">
+        <label for="f-busca">Buscar no texto das mensagens carregadas</label>
+        <input id="f-busca" type="search" placeholder="Palavra da pergunta ou da resposta">
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="summary" id="resumo" aria-live="polite"></div>
+      <span><button type="button" id="btn-atualizar">Atualizar</button> <button type="button" id="btn-csv">Baixar CSV</button></span>
+    </div>
+
+    <div class="list" id="lista"></div>
+    <button type="button" class="loadmore" id="btn-mais" hidden>Carregar mais</button>
+    <p class="foot">Mostra apenas as conversas das turmas atribuídas ao seu perfil. Os dados pessoais digitados pelos alunos (e-mail, telefone, cartão, CPF) são mascarados antes de serem gravados.</p>
+</section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/util.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/painel.js"></script>
+</body>
+</html>

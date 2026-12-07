@@ -1,0 +1,1599 @@
+{
+  "name": "Resenha Club · WF · API de Administração",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## WF · API de Administração\n**Configurar:**\n1. *Validar token*: colar a chave pública (anon/publishable) no header `apikey`\n2. Todos os nós HTTP com ícone de credencial: selecionar *Supabase API* (service_role)\n3. Publicar. Chamar `POST /webhook/admin` com `Authorization: Bearer <token do admin>`\n\n**Ações** (campo `acao` no corpo): `criar_turma`, `criar_usuarios`, `definir_ativo`, `redefinir_senha`.\n\n**Atenção:** as senhas passam por este fluxo. Por isso o histórico de execuções está desligado nas configurações do workflow. Ligue só para depurar e apague depois.",
+        "height": 330,
+        "width": 760,
+        "color": 4
+      },
+      "id": "3505838f-be68-4ff7-bc6c-627e7ed7a432",
+      "name": "Nota Admin",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "admin",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "db688a49-e148-4359-b5c7-b683eaef311d",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -144,
+        832
+      ],
+      "webhookId": "d35ff293-ba3d-5387-9099-df1797ddcf5e"
+    },
+    {
+      "parameters": {
+        "url": "https://xtqvevjdqrlvbgmbgprf.supabase.co/auth/v1/user",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ $json.headers.authorization }}"
+            },
+            {
+              "name": "apikey",
+              "value": "sb_publishable_lA0do_f80PxHRBe-vBZ1gQ_zb8fsXLW"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4e7167eb-3bc0-4679-b084-e4e8f6d95306",
+      "name": "Validar token",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        128,
+        832
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"erro\":\"token invalido\"}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "254ce713-3619-4a6d-8e35-1f8ddd7eb0c8",
+      "name": "401 token invalido",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        304,
+        1024
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://xtqvevjdqrlvbgmbgprf.supabase.co/rest/v1/perfis?id=eq.' + $json.id + '&select=papel,escola_id,ativo' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "id": "5a551c0a-0f5f-4c9f-a1ee-14dc3914e910",
+      "name": "Buscar perfil admin",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        800
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "2qSIf79b4Z86IhbU",
+          "name": "Supabase - Resenha Club"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "77b4ffce-062e-5cfc-a17e-5f67f6270b27",
+              "leftValue": "={{ $json.papel === 'admin' && $json.ativo === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "16707eb9-ba99-4ca0-98f2-83413e86f16b",
+      "name": "É admin?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"erro\":\"sem acesso\"}",
+        "options": {
+          "responseCode": 403
+        }
+      },
+      "id": "38fcf452-a069-4d69-af15-7fa0f8bbd165",
+      "name": "403 sem acesso",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        944,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://xtqvevjdqrlvbgmbgprf.supabase.co/rest/v1/escolas?id=eq.' + $('Buscar perfil admin').first().json.escola_id + '&select=id,dominio_login' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "id": "16ca942c-fdcc-4546-8a9d-5401446b1a6d",
+      "name": "Buscar escola",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        800
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "2qSIf79b4Z86IhbU",
+          "name": "Supabase - Resenha Club"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://xtqvevjdqrlvbgmbgprf.supabase.co/rest/v1/turmas?escola_id=eq.' + $('Buscar perfil admin').first().json.escola_id + '&select=id,nome&order=nome' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "id": "addd127c-dfe1-4b09-80fa-222134bd015c",
+      "name": "Buscar turmas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        800
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "2qSIf79b4Z86IhbU",
+          "name": "Supabase - Resenha Club"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "turmas",
+        "options": {}
+      },
+      "id": "fb275b0e-fe1c-4f05-a5b3-34597cfc9a79",
+      "name": "Agregar turmas",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const web = $('Webhook').first().json;\nconst body = web.body || {};\nconst adm = $('Buscar perfil admin').first().json;\nconst esc = $('Buscar escola').first().json;\nconst turmas = ($input.first().json.turmas || []).filter(t => t && t.id != null);\nreturn [{ json: {\n  acao: body.acao,\n  dados: body,\n  admin_id: $('Validar token').first().json.id,\n  escola_id: adm.escola_id,\n  dominio: esc.dominio_login,\n  turmas\n} }];"
+      },
+      "id": "81743e9f-9c2c-4a0a-bc7c-f98f3b1b801e",
+      "name": "Contexto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "1fbbc497-17f6-5afc-be80-d9cb89cace41",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "criar_turma",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "criar_turma"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7da1d211-6e23-51d1-9db1-4c1ca1b89b26",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "criar_usuarios",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "criar_usuarios"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0b55c57f-b556-5365-bb4e-1bf2ac6e756a",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "definir_ativo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "definir_ativo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "894eb336-0cc0-58a1-b46b-91f177c5ae7d",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "redefinir_senha",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "redefinir_senha"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "b534e721-c79c-4296-82a9-f7cbe8c353f8",
+      "name": "Switch ação",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -576,
+        1040
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"ok\":false,\"erros\":[\"Ação inválida.\"]}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "4b552aea-9b3f-4e0d-8d0c-af27ec3a49ba",
+      "name": "400 ação inválida",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -768,
+        832
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, erros: $json.erros }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "7a9c687d-3bee-42f5-8f7e-928d26dbdc43",
+      "name": "Responder validação",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2400,
+        1104
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.resposta) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "52bfdb17-41ab-461f-8402-a2f1aad500bf",
+      "name": "Responder resultado",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2400,
+        1280
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://xtqvevjdqrlvbgmbgprf.supabase.co/rest/v1/auditoria",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ escola_id: $json.escola_id, ator_id: $json.ator_id, acao: $json.acao, alvo_id: $json.alvo_id, detalhes: $json.detalhes }) }}",
+        "options": {}
+      },
+      "id": "26aa3c1c-3893-4da0-8930-af4fcc98008c",
+      "name": "Auditoria",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2400,
+        1456
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "2qSIf79b4Z86IhbU",
+          "name": "Supabase - Resenha Club"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $input.first().json;\nconst d = c.dados || {};\nconst nome = String(d.nome || '').trim();\nconst erros = [];\nif (!nome) erros.push('Informe o nome da turma.');\nif (nome.length > 40) erros.push('O nome da turma pode ter até 40 caracteres.');\nif (c.turmas.some(t => String(t.nome).trim().toLowerCase() === nome.toLowerCase())) erros.push('Já existe uma turma com esse nome.');\nconst ano = (d.ano_letivo == null || d.ano_letivo === '') ? null : Number(d.ano_letivo);\nif (ano !== null && (!Number.isInteger(ano) || ano < 2000 || ano > 2100)) erros.push('Ano letivo inválido.');\nreturn [{ json: { ...c, valido: erros.length === 0, erros, turma: { nome, ano_letivo: ano, escola_id: c.escola_id } } }];"
+      },
+      "id": "66a5b2b5-8dbe-4ade-bf8e-8b11a1694891",
+      "name": "Preparar turma",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "665043cf-f965-5a5d-abff-1b22024cbcd2",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "571617ae-8905-433f-84a1-628d5676ca69",
+      "name": "Turma válida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://xtqvevjdqrlvbgmbgprf.supabase.co/rest/v1/turmas",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.turma) }}",
+        "options": {}
+      },
+      "id": "67413c04-076e-4e04-829f-2e57d4666757",
+      "name": "Criar turma",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        1136
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "2qSIf79b4Z86IhbU",
+          "name": "Supabase - Resenha Club"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Preparar turma').first().json;\nconst r = $input.first().json;\nif (!r || r.error || r.id == null) {\n  return [{ json: { ator_id: c.admin_id, escola_id: c.escola_id, acao: 'criar_turma_falhou', detalhes: { nome: c.turma.nome },\n    resposta: { ok: false, erros: ['Não foi possível criar a turma.'] } } }];\n}\nreturn [{ json: { ator_id: c.admin_id, escola_id: c.escola_id, acao: 'criar_turma', detalhes: { turma_id: r.id, nome: r.nome },\n  resposta: { ok: true, erros: [], turma: { id: r.id, nome: r.nome } } } }];"
+      },
+      "id": "b50906bb-b0e4-4cce-88ee-722be5cd1014",
+      "name": "Resumo turma",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        1056
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $input.first().json;\nconst d = c.dados || {};\nconst lista = Array.isArray(d.usuarios) ? d.usuarios : [];\nconst erros = [];\nif (!lista.length) erros.push('Nenhum usuário informado.');\nif (lista.length > 300) erros.push('Máximo de 300 usuários por envio.');\nconst idsTurma = new Set(c.turmas.map(t => Number(t.id)));\nconst porNome = {};\nc.turmas.forEach(t => { porNome[String(t.nome).trim().toLowerCase()] = Number(t.id); });\nconst resolve = t => {\n  const s = String(t == null ? '' : t).trim();\n  if (!s) return null;\n  const n = Number(s);\n  if (Number.isInteger(n) && idsTurma.has(n)) return n;\n  return porNome[s.toLowerCase()] ?? null;\n};\nconst vistos = new Set();\nconst usuarios = lista.map((u, i) => {\n  const linha = i + 1;\n  const papel = String(u.papel || '').toLowerCase();\n  const nome = String(u.nome || '').trim();\n  const senha = String(u.senha || '');\n  if (!['aluno', 'professor'].includes(papel)) erros.push(`Linha ${linha}: o papel deve ser aluno ou professor.`);\n  if (!nome) erros.push(`Linha ${linha}: nome vazio.`);\n  if (senha.length < 8 || senha.length > 72) erros.push(`Linha ${linha}: a senha precisa ter de 8 a 72 caracteres.`);\n  let email = '', matricula = null, turma_id = null, turmas_ids = [];\n  if (papel === 'aluno') {\n    matricula = String(u.matricula || '').trim().toLowerCase();\n    if (!/^[a-z0-9._-]{3,30}$/.test(matricula)) erros.push(`Linha ${linha}: matrícula inválida (3 a 30 letras, números, ponto, hífen ou sublinhado).`);\n    email = matricula + '@' + c.dominio;\n    turma_id = resolve(u.turma);\n    if (turma_id == null) erros.push(`Linha ${linha}: a turma \"${u.turma == null ? '' : u.turma}\" não existe.`);\n  } else if (papel === 'professor') {\n    email = String(u.email || '').trim().toLowerCase();\n    if (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email)) erros.push(`Linha ${linha}: e-mail inválido.`);\n    const bruto = Array.isArray(u.turmas) ? u.turmas : String(u.turmas || '').split(/[;|]/);\n    const lista2 = bruto.map(x => String(x).trim()).filter(Boolean).map(resolve);\n    if (lista2.some(x => x == null)) erros.push(`Linha ${linha}: alguma turma do professor não existe.`);\n    turmas_ids = lista2.filter(x => x != null);\n  }\n  if (email) {\n    if (vistos.has(email)) erros.push(`Linha ${linha}: o login ${email} está repetido no envio.`);\n    vistos.add(email);\n  }\n  return { linha, papel, nome, senha, email, matricula, turma_id, turmas_ids };\n});\nreturn [{ json: { ...c, valido: erros.length === 0, erros, usuarios } }];"
+      },
+      "id": "6725b0e0-3f14-4e6c-8e43-4049db214bdb",
+      "name": "Preparar usuários",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1424
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5b8e4a50-f220-543f-bf2c-d7e3ccdec182",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "d10d7cac-3397-4403-86dd-c2565d1798b6",
+      "name": "Usuários válidos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        1424
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "usuarios",
+        "options": {}
+      },
+      "id": "9094dda5-d644-4cd8-a9a8-9a1ad1ff288c",
+      "name": "Dividir usuários",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        480,
+        1360
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://xtqvevjdqrlvbgmbgprf.supabase.co/auth/v1/admin/users",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ email: $json.email, password: $json.senha, email_confirm: true, user_metadata: { nome: $json.nome, papel: $json.papel } }) }}",
+        "options": {}
+      },
+      "id": "21fb9a78-fbad-4fd0-af67-e6f939d6b82f",
+      "name": "Criar conta (Auth)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        1360
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "2qSIf79b4Z86IhbU",
+          "name": "Supabase - Resenha Club"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const prep = $('Preparar usuários').first().json;\nconst base = $('Dividir usuários').all().map(i => i.json);\nconst res = $input.all().map(i => i.json);\nconst resultados = [], perfis = [], vinculos = [];\nres.forEach((r, i) => {\n  const u = base[i];\n  const login = u.papel === 'aluno' ? u.matricula : u.email;\n  if (!r || r.error || !r.id) {\n    const msg = JSON.stringify((r && r.error) ? r.error : (r || ''));\n    const existe = /already|exists|registered/i.test(msg);\n    resultados.push({ linha: u.linha, nome: u.nome, login, ok: false,\n      erro: existe ? 'Já existe uma conta com esse login.' : 'Falha ao criar a conta.' });\n    return;\n  }\n  perfis.push({ id: r.id, papel: u.papel, nome: u.nome,\n    turma_id: u.papel === 'aluno' ? u.turma_id : null,\n    escola_id: prep.escola_id, matricula: u.matricula, ativo: true, precisa_trocar_senha: true });\n  (u.turmas_ids || []).forEach(t => vinculos.push({ professor_id: r.id, turma_id: t }));\n  resultados.push({ linha: u.linha, nome: u.nome, login, ok: true, id: r.id });\n});\nreturn [{ json: { escola_id: prep.escola_id, admin_id: prep.admin_id, perfis, vinculos, resultados } }];"
+      },
+      "id": "c1c469e7-b3a0-40bd-b522-57d39b03ed90",
+      "name": "Montar perfis",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        1360
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://xtqvevjdqrlvbgmbgprf.supabase.co/rest/v1/perfis",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.perfis) }}",
+        "options": {}
+      },
+      "id": "532525e8-7b5f-41cb-bd4e-78a17bbba9ac",
+      "name": "Criar perfis",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        1360
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "2qSIf79b4Z86IhbU",
+          "name": "Supabase - Resenha Club"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const m = $('Montar perfis').first().json;\nconst r = $input.first().json;\nconst falhou = !!(r && r.error) && m.perfis.length > 0;\nconst resultados = m.resultados.map(x => (x.ok && falhou)\n  ? { ...x, ok: false, erro: 'A conta foi criada, mas o perfil falhou. Avise o suporte (id ' + x.id + ').' }\n  : x);\nreturn [{ json: { ...m, resultados, vinculos: falhou ? [] : m.vinculos } }];"
+      },
+      "id": "11536a28-b98d-46ea-b2dd-ea3fbce5a907",
+      "name": "Montar vínculos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        1360
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://xtqvevjdqrlvbgmbgprf.supabase.co/rest/v1/professor_turmas",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.vinculos) }}",
+        "options": {}
+      },
+      "id": "bacdd75f-3ee9-45dd-bdf1-7881f97f782f",
+      "name": "Criar vínculos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        1360
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "2qSIf79b4Z86IhbU",
+          "name": "Supabase - Resenha Club"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const m = $('Montar vínculos').first().json;\nconst r = $input.first().json;\nconst aviso = (r && r.error && m.vinculos.length)\n  ? 'Alguns professores foram criados sem turmas vinculadas. Vincule manualmente.' : null;\nconst ok = m.resultados.filter(x => x.ok).length;\nconst falhas = m.resultados.length - ok;\nreturn [{ json: { ator_id: m.admin_id, escola_id: m.escola_id, acao: 'criar_usuarios',\n  detalhes: { total: m.resultados.length, criados: ok, falhas },\n  resposta: { ok: falhas === 0, erros: [], criados: ok, falhas, resultados: m.resultados, aviso } } }];"
+      },
+      "id": "e08f027a-8840-40cd-b484-1be629c38478",
+      "name": "Resumo usuários",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        1360
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $input.first().json;\nconst d = c.dados || {};\nconst erros = [];\nconst alvo = String(d.usuario_id || '');\nif (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(alvo)) erros.push('Usuário inválido.');\nif (typeof d.ativo !== 'boolean') erros.push('Informe se o acesso fica ativo (true) ou desativado (false).');\nif (alvo === c.admin_id && d.ativo === false) erros.push('Você não pode desativar a própria conta.');\nreturn [{ json: { ...c, valido: erros.length === 0, erros, alvo, ativo: d.ativo } }];"
+      },
+      "id": "9648691f-27b8-4461-8fd7-210fbe1e4a69",
+      "name": "Preparar ativo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1760
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f186f292-29fd-5b77-98a0-1ab62a56489b",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "95a31686-0628-46aa-8279-e9050f524ad7",
+      "name": "Ativo válido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        1824
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ 'https://xtqvevjdqrlvbgmbgprf.supabase.co/rest/v1/perfis?id=eq.' + $json.alvo + '&escola_id=eq.' + $json.escola_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ativo: $json.ativo }) }}",
+        "options": {}
+      },
+      "id": "ac01a75f-163e-400a-9529-e02985b4f829",
+      "name": "Atualizar perfil (ativo)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        1696
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "2qSIf79b4Z86IhbU",
+          "name": "Supabase - Resenha Club"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Preparar ativo').first().json;\nconst r = $input.first().json;\nconst achou = !!(r && r.id && !r.error);\nreturn [{ json: { ...c, valido: achou, erros: achou ? [] : ['Usuário não encontrado nesta escola.'] } }];"
+      },
+      "id": "26670763-11f3-4a5c-a14b-5aeccee6dd93",
+      "name": "Conferir alvo ativo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        1696
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0d54abbb-8b6f-5bf2-a923-7c327d4ebc9b",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "0a51a28c-a8e3-4d95-8096-c59f4f1cb318",
+      "name": "Alvo ativo existe?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        1696
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ 'https://xtqvevjdqrlvbgmbgprf.supabase.co/auth/v1/admin/users/' + $json.alvo }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ban_duration: $json.ativo ? 'none' : '876000h' }) }}",
+        "options": {}
+      },
+      "id": "d9479d9b-4f2e-4f2d-8223-9b9292190371",
+      "name": "Alterar acesso (Auth)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        1696
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "2qSIf79b4Z86IhbU",
+          "name": "Supabase - Resenha Club"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Conferir alvo ativo').first().json;\nconst r = $input.first().json;\nconst ok = !(r && r.error);\nreturn [{ json: { ator_id: c.admin_id, escola_id: c.escola_id, acao: c.ativo ? 'ativar_usuario' : 'desativar_usuario',\n  alvo_id: c.alvo, detalhes: { ok },\n  resposta: { ok, erros: ok ? [] : ['O perfil foi atualizado, mas o login não pôde ser alterado. Tente de novo.'] } } }];"
+      },
+      "id": "7aabc724-9218-45ae-9e77-7985ca7a02a2",
+      "name": "Resumo ativo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        1696
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $input.first().json;\nconst d = c.dados || {};\nconst erros = [];\nconst alvo = String(d.usuario_id || '');\nconst senha = String(d.senha || '');\nif (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(alvo)) erros.push('Usuário inválido.');\nif (senha.length < 8 || senha.length > 72) erros.push('A senha precisa ter de 8 a 72 caracteres.');\nreturn [{ json: { ...c, valido: erros.length === 0, erros, alvo, senha } }];"
+      },
+      "id": "1f753af9-96d9-48d7-b83a-663246d96e78",
+      "name": "Preparar senha",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        2096
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "36fd7583-0e0e-5b59-bfa5-22e58a3c7a58",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "8a383517-5947-4ff8-bb3f-76eab784d204",
+      "name": "Senha válida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        2096
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ 'https://xtqvevjdqrlvbgmbgprf.supabase.co/rest/v1/perfis?id=eq.' + $json.alvo + '&escola_id=eq.' + $json.escola_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ precisa_trocar_senha: true }) }}",
+        "options": {}
+      },
+      "id": "7f7eb773-75fa-46b1-b56e-16cc308e6480",
+      "name": "Atualizar perfil (senha)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        2032
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "2qSIf79b4Z86IhbU",
+          "name": "Supabase - Resenha Club"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Preparar senha').first().json;\nconst r = $input.first().json;\nconst achou = !!(r && r.id && !r.error);\nreturn [{ json: { ...c, valido: achou, erros: achou ? [] : ['Usuário não encontrado nesta escola.'] } }];"
+      },
+      "id": "a7785be8-0464-4c56-8145-24c67540bb32",
+      "name": "Conferir alvo senha",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        2032
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9a35a5ca-6b10-51b3-8713-5541cfdee0cb",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "3fdae51b-5afe-496e-840a-5372861ea188",
+      "name": "Alvo senha existe?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        2032
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ 'https://xtqvevjdqrlvbgmbgprf.supabase.co/auth/v1/admin/users/' + $json.alvo }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ password: $json.senha }) }}",
+        "options": {}
+      },
+      "id": "be3ee86b-7247-4db0-b793-0674366758ed",
+      "name": "Alterar senha (Auth)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        2032
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "2qSIf79b4Z86IhbU",
+          "name": "Supabase - Resenha Club"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Conferir alvo senha').first().json;\nconst r = $input.first().json;\nconst ok = !(r && r.error);\nreturn [{ json: { ator_id: c.admin_id, escola_id: c.escola_id, acao: 'redefinir_senha', alvo_id: c.alvo, detalhes: { ok },\n  resposta: { ok, erros: ok ? [] : ['Não foi possível redefinir a senha. Tente de novo.'] } } }];"
+      },
+      "id": "cf0a344d-762b-489c-9d58-57f95f477ae5",
+      "name": "Resumo senha",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        2032
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validar token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar token": {
+      "main": [
+        [
+          {
+            "node": "Buscar perfil admin",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "401 token invalido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar perfil admin": {
+      "main": [
+        [
+          {
+            "node": "É admin?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É admin?": {
+      "main": [
+        [
+          {
+            "node": "Buscar escola",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "403 sem acesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar escola": {
+      "main": [
+        [
+          {
+            "node": "Buscar turmas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar turmas": {
+      "main": [
+        [
+          {
+            "node": "Agregar turmas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agregar turmas": {
+      "main": [
+        [
+          {
+            "node": "Contexto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contexto": {
+      "main": [
+        [
+          {
+            "node": "Switch ação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch ação": {
+      "main": [
+        [
+          {
+            "node": "Preparar turma",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar usuários",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar ativo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar senha",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "400 ação inválida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar turma": {
+      "main": [
+        [
+          {
+            "node": "Turma válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Turma válida?": {
+      "main": [
+        [
+          {
+            "node": "Criar turma",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder validação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar turma": {
+      "main": [
+        [
+          {
+            "node": "Resumo turma",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumo turma": {
+      "main": [
+        [
+          {
+            "node": "Auditoria",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Responder resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar usuários": {
+      "main": [
+        [
+          {
+            "node": "Usuários válidos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Usuários válidos?": {
+      "main": [
+        [
+          {
+            "node": "Dividir usuários",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder validação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dividir usuários": {
+      "main": [
+        [
+          {
+            "node": "Criar conta (Auth)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar conta (Auth)": {
+      "main": [
+        [
+          {
+            "node": "Montar perfis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar perfis": {
+      "main": [
+        [
+          {
+            "node": "Criar perfis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar perfis": {
+      "main": [
+        [
+          {
+            "node": "Montar vínculos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar vínculos": {
+      "main": [
+        [
+          {
+            "node": "Criar vínculos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar vínculos": {
+      "main": [
+        [
+          {
+            "node": "Resumo usuários",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumo usuários": {
+      "main": [
+        [
+          {
+            "node": "Auditoria",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Responder resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar ativo": {
+      "main": [
+        [
+          {
+            "node": "Ativo válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ativo válido?": {
+      "main": [
+        [
+          {
+            "node": "Atualizar perfil (ativo)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder validação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar perfil (ativo)": {
+      "main": [
+        [
+          {
+            "node": "Conferir alvo ativo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir alvo ativo": {
+      "main": [
+        [
+          {
+            "node": "Alvo ativo existe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alvo ativo existe?": {
+      "main": [
+        [
+          {
+            "node": "Alterar acesso (Auth)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder validação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alterar acesso (Auth)": {
+      "main": [
+        [
+          {
+            "node": "Resumo ativo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumo ativo": {
+      "main": [
+        [
+          {
+            "node": "Auditoria",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Responder resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar senha": {
+      "main": [
+        [
+          {
+            "node": "Senha válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Senha válida?": {
+      "main": [
+        [
+          {
+            "node": "Atualizar perfil (senha)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder validação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar perfil (senha)": {
+      "main": [
+        [
+          {
+            "node": "Conferir alvo senha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir alvo senha": {
+      "main": [
+        [
+          {
+            "node": "Alvo senha existe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alvo senha existe?": {
+      "main": [
+        [
+          {
+            "node": "Alterar senha (Auth)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder validação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alterar senha (Auth)": {
+      "main": [
+        [
+          {
+            "node": "Resumo senha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumo senha": {
+      "main": [
+        [
+          {
+            "node": "Auditoria",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Responder resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "68ed0c44-4438-4a4e-9581-3c87bac4945e",
+  "meta": {
+    "instanceId": "c4b67600add0dc4ac4ba8fec867340de1e7f0b6fd28ac63f05676b4cf3f51781"
+  },
+  "id": "nMuCyd4cIj6mKemi",
+  "tags": []
+}

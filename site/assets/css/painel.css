@@ -1,0 +1,26 @@
+/* Painel do professor */
+.minhas { margin-top: 20px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 14px; }
+.chip small { color: var(--muted); font-size: 12px; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.chip[aria-pressed="true"] small { color: inherit; opacity: .85; }
+
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 12px; margin-top: 20px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px 16px 16px; }
+.filters .wide { grid-column: 1 / -1; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 16px 0 8px; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.card header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.card .who { color: var(--text); font-weight: 700; }
+.badge { margin-left: auto; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; }
+.s-respondido { background: var(--ok-bg); color: var(--ok-ink); }
+.s-sem_fonte { background: var(--warn-bg); color: var(--warn-ink); }
+.s-bloqueado, .s-retido_saida { background: var(--bad-bg); color: var(--bad-ink); }
+.lbl { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 2px; }
+.q { margin: 0 0 12px; font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+.txt { white-space: pre-wrap; overflow-wrap: anywhere; }
+.txt.clamp { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.more { margin-top: 6px; padding: 4px 10px; font-size: 13px; }
+.loadmore { display: block; margin: 20px auto 0; }

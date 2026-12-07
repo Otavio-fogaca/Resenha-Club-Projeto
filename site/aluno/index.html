@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat · Resenha Club</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/chat.css">
+</head>
+<body>
+
+<section class="app" id="tela-chat" data-guard hidden>
+  <header class="top">
+    <div class="brand">Resenha Club<small>Assistente de estudo dos livros da escola</small></div>
+    <div class="right"><span id="quem"></span><button type="button" id="btn-sair">Sair</button></div>
+  </header>
+  <div class="msgs" id="msgs" role="log" aria-live="polite" aria-label="Conversa"></div>
+  <form class="composer" id="form-msg">
+    <textarea id="txt" rows="1" maxlength="1000" placeholder="Pergunte sobre um livro do acervo…" aria-label="Sua pergunta"></textarea>
+    <button class="primary" id="btn-enviar" type="submit">Enviar</button>
+  </form>
+  <p class="hint">Não escreva dados pessoais (telefone, e-mail, CPF). O professor da sua turma pode ler estas conversas.<span class="cnt" id="cnt">0/1000</span></p>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/util.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/chat.js"></script>
+</body>
+</html>

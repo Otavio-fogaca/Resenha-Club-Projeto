@@ -1,0 +1,25 @@
+Resenha Club · site (páginas web)
+
+ESTRUTURA
+  index.html              login único (matrícula ou e-mail) e troca obrigatória de senha
+  aluno/index.html        chat do aluno
+  professor/index.html    painel do professor
+  escola/index.html       gestão da escola (administrador)
+  assets/css/             base.css (comum) + um CSS por página
+  assets/js/              config.js (ÚNICO arquivo a editar), util.js, auth.js, login.js e um JS por página
+
+CONFIGURAR
+  Edite apenas assets/js/config.js (URL e chave pública do Supabase, DOMINIO_LOGIN, URLs do n8n).
+
+TESTAR NO COMPUTADOR
+  Não abra os HTMLs com duplo clique: as páginas dependem uma da outra.
+  Dentro desta pasta rode:  python -m http.server 8000
+  e abra http://localhost:8000
+
+PUBLICAR
+  Envie a pasta inteira como site estático (EasyPanel, Netlify, etc.), mantendo a estrutura.
+  Depois troque allowedOrigins dos webhooks /chat e /admin no n8n pelo endereço do site.
+
+FLUXO
+  index.html -> login -> (troca de senha, se for provisória) -> página do papel
+  Quem abre uma página que não é a sua é levado para a página certa.

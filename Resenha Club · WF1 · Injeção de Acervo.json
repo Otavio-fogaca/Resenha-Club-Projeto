@@ -1,0 +1,626 @@
+{
+  "name": "Resenha Club · WF1 · Injeção de Acervo",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## WF1 · Injeção de Acervo\n**Configurar (grupo):**\n1. Credenciais: Google Drive, Gemini, Supabase, Gmail\n2. Rodar `supabase.sql` antes do primeiro teste\n3. Nos 2 triggers: escolher a pasta *Acervo*\n4. Nome do arquivo: `disciplina__titulo.pdf` (ex.: `portugues__dom-casmurro.pdf`)\n5. E-mail do bibliotecário no nó *Avisar PDF sem texto*\n6. *Disparar WF3.1*: selecionar o workflow importado",
+        "height": 260,
+        "width": 720,
+        "color": 4
+      },
+      "id": "50677ff2-3dfe-477f-8f4a-07a61c2b33d9",
+      "name": "Nota WF1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1Phg2xWSHQLQA2FvUbzFDRDBYO_PDlP9s",
+          "mode": "id"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "id": "20353f5c-9ca4-473c-acc7-1b55148920d2",
+      "name": "Livro novo no Drive",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        432
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "niHB1YKXhJ7o4RO9",
+          "name": "Google Drive - Resenha Club"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1Phg2xWSHQLQA2FvUbzFDRDBYO_PDlP9s",
+          "mode": "id"
+        },
+        "event": "fileUpdated",
+        "options": {}
+      },
+      "id": "a593ec75-4f9f-4b2d-8717-0a35eb058ccb",
+      "name": "Livro atualizado no Drive",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        624
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "niHB1YKXhJ7o4RO9",
+          "name": "Google Drive - Resenha Club"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "17090a07-08af-4046-b935-e491d6262d89",
+      "name": "Um livro por vez",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        512,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        },
+        "options": {}
+      },
+      "id": "4d402761-dd01-4192-84fc-c92fa5bf597a",
+      "name": "Baixar PDF",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        752,
+        624
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "niHB1YKXhJ7o4RO9",
+          "name": "Google Drive - Resenha Club"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {
+          "joinPages": false
+        }
+      },
+      "id": "19424de1-3c5f-436a-b7c4-dac0ac081595",
+      "name": "Extrair texto por página",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        960,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const file = $('Um livro por vez').first().json;\nconst nome = file.name.replace(/\\.pdf$/i, '');\nconst [disciplina, titulo] = nome.includes('__') ? nome.split('__') : ['geral', nome];\nconst bruto = $input.first().json.text;\nconst paginas = (Array.isArray(bruto) ? bruto : [bruto])\n  .map((t, i) => ({\n    texto: String(t || '')\n      .replace(/[.\\u2026_\\-–—·•]{3,}/g, ' ')   // tira pontilhados e linhas\n      .replace(/\\s+/g, ' ').trim(),\n    pagina: i + 1\n  }))\n  .filter(p => p.texto.length > 40 && /\\p{L}{3,}.*\\p{L}{3,}.*\\p{L}{3,}/u.test(p.texto));\nconst total = paginas.reduce((s, p) => s + p.texto.length, 0);\nconst base = { file_id: file.id, titulo: titulo.replace(/-/g, ' '), disciplina };\nif (total < 500) return [{ json: { ...base, tem_texto: false } }];\nreturn paginas.map(p => ({ json: { ...base, tem_texto: true, pagina: p.pagina, conteudo: p.texto } }));"
+      },
+      "id": "424b5870-84dc-4b43-a908-b9d0c1a2ac9e",
+      "name": "Preparar páginas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cbe051a5-e90a-4c42-93bd-25c11e3c4c18",
+              "leftValue": "={{ $json.tem_texto }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "b8e0455f-516d-4583-a8c7-0c8984075328",
+      "name": "PDF tem texto?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1408,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "otaviofogacadarosa@gmail.com",
+        "subject": "=Resenha Club: PDF sem texto extraível ({{ $json.titulo }})",
+        "emailType": "text",
+        "message": "=O arquivo \"{{ $json.titulo }}\" parece ser digitalizado (imagem). Passe por OCR e envie novamente.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "a6c17758-91d2-4c0c-b789-eeac42f527a4",
+      "name": "Avisar PDF sem texto",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1648,
+        848
+      ],
+      "webhookId": "b372638b-4076-4dd0-973b-446ba6a9983f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZqvLF4KC7PhZqvU3",
+          "name": "Gmail - Alertas Resenha Club"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "tableId": "documents",
+        "filterType": "string",
+        "filterString": "=metadata->>file_id=eq.{{ $json.file_id }}"
+      },
+      "id": "52f3a410-4815-464c-a09d-bf016535b6a0",
+      "name": "Apagar versão anterior",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1648,
+        624
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "2qSIf79b4Z86IhbU",
+          "name": "Supabase - Resenha Club"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return $('Preparar páginas').all().map(i => ({ json: i.json }));"
+      },
+      "id": "f7c3db94-5813-4c49-8568-c4d6d0d3408b",
+      "name": "Retomar páginas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1872,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "documents"
+        },
+        "embeddingBatchSize": 50,
+        "options": {
+          "queryName": "match_documents"
+        }
+      },
+      "id": "941345c2-e8a0-44b7-adaf-3a12f515a937",
+      "name": "Gravar no Supabase",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        2112,
+        624
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "supabaseApi": {
+          "id": "2qSIf79b4Z86IhbU",
+          "name": "Supabase - Resenha Club"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "44837bc7-2819-4294-8ea4-16bef335b724",
+      "name": "Embeddings Gemini",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2064,
+        864
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "fcX7Zz693zUDlQMo",
+          "name": "Gemini - Resenha Club"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.conteudo }}",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "file_id",
+                "value": "={{ $json.file_id }}"
+              },
+              {
+                "name": "titulo",
+                "value": "={{ $json.titulo }}"
+              },
+              {
+                "name": "disciplina",
+                "value": "={{ $json.disciplina }}"
+              },
+              {
+                "name": "pagina",
+                "value": "={{ $json.pagina }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "a43841c8-691a-45ad-93b0-5f015e3bdeed",
+      "name": "Carregar trechos",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        2240,
+        864
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const p = $('Preparar páginas').first().json;\nreturn [{ json: { file_id: p.file_id, titulo: p.titulo, disciplina: p.disciplina } }];"
+      },
+      "id": "3b00cf30-1af6-4f79-9e04-2102471a0108",
+      "name": "Resumo do livro",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2464,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "uBAfYZCG1U6dIVTl",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/uBAfYZCG1U6dIVTl",
+          "cachedResultName": "Resenha Club · WF3.1 · Gerador de Testes"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "9e277d30-0bb8-4500-8bc8-98bf40f29029",
+      "name": "Disparar WF3.1",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2688,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// upload novo também conta como \"atualizado\": aqui só passa arquivo alterado depois de criado\nreturn $input.all().filter(i => Date.parse(i.json.modifiedTime) - Date.parse(i.json.createdTime) > 120000);"
+      },
+      "id": "4b4c630d-85d0-41a0-8df1-4fe69a0d70af",
+      "name": "Só alterações reais",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "chunkSize": 2000,
+        "chunkOverlap": 200,
+        "options": {}
+      },
+      "id": "2793acbf-b393-4115-b939-06c811020908",
+      "name": "Chunks 1000-150 (agora 2000-200)",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        2240,
+        1072
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Livro novo no Drive": {
+      "main": [
+        [
+          {
+            "node": "Um livro por vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Livro atualizado no Drive": {
+      "main": [
+        [
+          {
+            "node": "Só alterações reais",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Só alterações reais": {
+      "main": [
+        [
+          {
+            "node": "Um livro por vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Um livro por vez": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Baixar PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Baixar PDF": {
+      "main": [
+        [
+          {
+            "node": "Extrair texto por página",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extrair texto por página": {
+      "main": [
+        [
+          {
+            "node": "Preparar páginas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar páginas": {
+      "main": [
+        [
+          {
+            "node": "PDF tem texto?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF tem texto?": {
+      "main": [
+        [
+          {
+            "node": "Apagar versão anterior",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar PDF sem texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar versão anterior": {
+      "main": [
+        [
+          {
+            "node": "Retomar páginas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retomar páginas": {
+      "main": [
+        [
+          {
+            "node": "Gravar no Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar no Supabase": {
+      "main": [
+        [
+          {
+            "node": "Resumo do livro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumo do livro": {
+      "main": [
+        [
+          {
+            "node": "Disparar WF3.1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Disparar WF3.1": {
+      "main": [
+        [
+          {
+            "node": "Um livro por vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar PDF sem texto": {
+      "main": [
+        [
+          {
+            "node": "Um livro por vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Gravar no Supabase",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Carregar trechos": {
+      "ai_document": [
+        [
+          {
+            "node": "Gravar no Supabase",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chunks 1000-150 (agora 2000-200)": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Carregar trechos",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "America/Sao_Paulo",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "0e4df393-fb18-4b20-b435-3e011c1b34b2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c4b67600add0dc4ac4ba8fec867340de1e7f0b6fd28ac63f05676b4cf3f51781"
+  },
+  "id": "X1ogTLLQt3hRXono",
+  "tags": []
+}

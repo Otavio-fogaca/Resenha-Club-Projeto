@@ -1,0 +1,522 @@
+{
+  "name": "Resenha Club · WF0 · API do Aluno",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## WF0 · API do Aluno\n**Configurar:**\n1. *Validar token*: colar a chave pública (anon/publishable) do Supabase no header `apikey`\n2. *Buscar perfil*: selecionar a credencial Supabase API (service_role)\n3. *Buscar uso*: selecionar a credencial Supabase API (service_role). Limites no nó *Checar limite* (30/dia, 5/min)\n4. *Executar WF2*: selecionar o workflow WF2 pela lista\n4. Conferir a URL do projeto Supabase nos dois nós HTTP\n5. Publicar. Chamar `POST /webhook/chat` com `Authorization: Bearer <token>` e corpo `{\"pergunta\":\"...\"}`\n\nO WF2 precisa ter `aluno_id` e `turma_id` no nó *Entrada*.",
+        "height": 320,
+        "width": 700,
+        "color": 4
+      },
+      "id": "746e1125-2947-41f5-8490-273f83cb35b4",
+      "name": "Nota WF0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        992,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chat",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "11cf94d4-581b-4a68-aa9d-66aa20d1d6f0",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        1088,
+        1216
+      ],
+      "webhookId": "b0000001-0000-4000-8000-000000000001"
+    },
+    {
+      "parameters": {
+        "url": "https://xtqvevjdqrlvbgmbgprf.supabase.co/auth/v1/user",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ $json.headers.authorization }}"
+            },
+            {
+              "name": "apikey",
+              "value": "sb_publishable_lA0do_f80PxHRBe-vBZ1gQ_zb8fsXLW"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "df20a358-da4e-401f-b536-427856315a0e",
+      "name": "Validar token",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1328,
+        1216
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://xtqvevjdqrlvbgmbgprf.supabase.co/rest/v1/perfis",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "id",
+              "value": "=eq.{{ $json.id }}"
+            },
+            {
+              "name": "select",
+              "value": "papel,turma_id,ativo"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "87ffa4b5-bf40-48fb-b3b4-94b998fba564",
+      "name": "Buscar perfil",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1568,
+        1136
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "2qSIf79b4Z86IhbU",
+          "name": "Supabase - Resenha Club"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c0000001-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.papel === 'aluno' && $json.ativo === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6373f625-ee45-4596-a1f4-2fb00bdc8246",
+      "name": "É aluno?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1808,
+        1136
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d0000001-0000-4000-8000-000000000001",
+              "name": "pergunta",
+              "value": "={{ String($('Webhook').first().json.body.pergunta || '').trim().slice(0, 1000) }}",
+              "type": "string"
+            },
+            {
+              "id": "d0000002-0000-4000-8000-000000000002",
+              "name": "sessionId",
+              "value": "={{ $('Validar token').first().json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "d0000003-0000-4000-8000-000000000003",
+              "name": "aluno_id",
+              "value": "={{ $('Validar token').first().json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "d0000004-0000-4000-8000-000000000004",
+              "name": "turma_id",
+              "value": "={{ String($('Buscar perfil').first().json.turma_id ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "d0000005-0000-4000-8000-000000000005",
+              "name": "origem",
+              "value": "aluno",
+              "type": "string"
+            },
+            {
+              "id": "d0000006-0000-4000-8000-000000000006",
+              "name": "teste_id",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "df067e37-271f-4223-b6ce-603c3ad3c520",
+      "name": "Montar chamada",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2768,
+        1056
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "x2ks1FlPQVctSSQu",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/x2ks1FlPQVctSSQu",
+          "cachedResultName": "Resenha Club · WF2 · Pesquisa do Aluno"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "0498506f-6fed-4a8a-a8cd-ada25033d622",
+      "name": "Executar WF2",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3008,
+        1056
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ resposta: $json.output }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "3c93f734-4ffd-41e6-9cce-f3192d99384a",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        3248,
+        1056
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"erro\":\"token invalido\"}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "617f7d8a-e817-436e-9e02-cbf5bfd22e14",
+      "name": "401 token invalido",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1568,
+        1360
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"erro\":\"sem acesso\"}",
+        "options": {
+          "responseCode": 403
+        }
+      },
+      "id": "60ebcd7e-9fb4-4979-ace0-998dbe2b4919",
+      "name": "403 sem acesso",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2048,
+        1264
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://xtqvevjdqrlvbgmbgprf.supabase.co/rest/v1/mensagens",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "aluno_id",
+              "value": "=eq.{{ $('Validar token').first().json.id }}"
+            },
+            {
+              "name": "origem",
+              "value": "eq.aluno"
+            },
+            {
+              "name": "criada_em",
+              "value": "=gte.{{ new Date(Date.now() - 86400000).toISOString() }}"
+            },
+            {
+              "name": "select",
+              "value": "criada_em"
+            },
+            {
+              "name": "order",
+              "value": "criada_em.desc"
+            },
+            {
+              "name": "limit",
+              "value": "500"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8c02084a-edd3-40be-8bac-0519e8f39169",
+      "name": "Buscar uso",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2048,
+        1056
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "2qSIf79b4Z86IhbU",
+          "name": "Supabase - Resenha Club"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Limites por aluno (ajuste aqui)\nconst MAX_DIA = 30;   // perguntas nas últimas 24 h\nconst MAX_MIN = 2;    // perguntas no último minuto\nconst lista = $input.all().map(i => i.json).filter(x => x && x.criada_em);\nconst agora = Date.now();\nconst dia = lista.length;\nconst min = lista.filter(x => agora - new Date(x.criada_em).getTime() < 60000).length;\nlet motivo = '';\nif (min >= MAX_MIN) motivo = 'Você enviou perguntas demais em pouco tempo. Espere um minuto e tente de novo.';\nelse if (dia >= MAX_DIA) motivo = 'Você chegou ao limite de ' + MAX_DIA + ' perguntas por dia. Volte mais tarde para continuar.';\nreturn [{ json: { permitido: motivo === '', motivo, dia, min } }];"
+      },
+      "id": "8b67b495-06f6-4a9d-aa0d-657f2c54a2af",
+      "name": "Checar limite",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2288,
+        1056
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c0000002-0000-4000-8000-000000000002",
+              "leftValue": "={{ $json.permitido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "abb59ad2-cfff-43c3-a392-2d7921a76e54",
+      "name": "Dentro do limite?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2528,
+        1056
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ erro: 'limite', mensagem: $json.motivo }) }}",
+        "options": {
+          "responseCode": 429
+        }
+      },
+      "id": "3b590f7f-4a21-4b2a-9503-6825352e4c83",
+      "name": "429 limite",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2768,
+        1232
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validar token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar token": {
+      "main": [
+        [
+          {
+            "node": "Buscar perfil",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "401 token invalido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar perfil": {
+      "main": [
+        [
+          {
+            "node": "É aluno?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É aluno?": {
+      "main": [
+        [
+          {
+            "node": "Buscar uso",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "403 sem acesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar chamada": {
+      "main": [
+        [
+          {
+            "node": "Executar WF2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Executar WF2": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar uso": {
+      "main": [
+        [
+          {
+            "node": "Checar limite",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Checar limite": {
+      "main": [
+        [
+          {
+            "node": "Dentro do limite?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dentro do limite?": {
+      "main": [
+        [
+          {
+            "node": "Montar chamada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "429 limite",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "139ccdc5-952b-42c5-b958-58060c68f8b6",
+  "meta": {
+    "instanceId": "c4b67600add0dc4ac4ba8fec867340de1e7f0b6fd28ac63f05676b4cf3f51781"
+  },
+  "id": "YTPMGXWNkYlTcPq8",
+  "tags": []
+}
