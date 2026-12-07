@@ -4,6 +4,16 @@ Assistente de estudo com IA para o ensino médio. A Alexandria responde **soment
 
 **Demo:** https://resenha-club-projeto-site.vercel.app
 
+### Contas de teste
+
+| Perfil | E-mail | Senha |
+|---|---|---|
+| Aluno | `aluno.teste@escola.edu.br` | `teste123` |
+| Professor | `prof.teste@escola.edu.br` | `teste123` |
+| Administrador | `admin@escola.com` | `teste123` |
+
+> **Observação:** são contas compartilhadas de teste e podem conter conversas e dados de testes anteriores. O aluno tem limite de 30 perguntas por dia e 2 por minuto.
+
 ## Arquitetura do projeto
 
 ![imagem da arquitetura do projeto](arquitetura.png)
