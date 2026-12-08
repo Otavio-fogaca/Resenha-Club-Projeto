@@ -15,21 +15,21 @@
   }
   $('btn-sair').addEventListener('click', function () { Auth.sair(); });
 
-  // Platão muda de pose: repouso, atento (digitando/aguardando) e resposta (4 s após responder)
-  var BASE_IMG = $('platao-img').getAttribute('src').replace('platao-repouso.png', '');
+  // Sócrates muda de pose: repouso, atento (digitando/aguardando) e resposta (4 s após responder)
+  var BASE_IMG = $('socrates-img').getAttribute('src').replace('socrates-repouso.png', '');
   var POSES = {
-    repouso: { f: 'platao-repouso.png', alt: 'Platão em repouso' },
-    atento: { f: 'platao-atento.png', alt: 'Platão atento, pensando na pergunta' },
-    resposta: { f: 'platao-resposta.png', alt: 'Platão apontando o dedo para cima enquanto responde' }
+    repouso: { f: 'socrates-repouso.png', alt: 'Sócrates em repouso' },
+    atento: { f: 'socrates-atento.png', alt: 'Sócrates atento, pensando na pergunta' },
+    resposta: { f: 'socrates-resposta.png', alt: 'Sócrates apontando o dedo para cima enquanto responde' }
   };
   Object.keys(POSES).forEach(function (k) { new Image().src = BASE_IMG + POSES[k].f; });
   var timerPose = null;
-  function platao(pose) {
+  function socrates(pose) {
     clearTimeout(timerPose);
-    var p = POSES[pose] || POSES.repouso, img = $('platao-img');
+    var p = POSES[pose] || POSES.repouso, img = $('socrates-img');
     img.src = BASE_IMG + p.f; img.alt = p.alt;
     if (pose === 'resposta') {
-      timerPose = setTimeout(function () { platao($('txt').value.trim() ? 'atento' : 'repouso'); }, 4200);
+      timerPose = setTimeout(function () { socrates($('txt').value.trim() ? 'atento' : 'repouso'); }, 4200);
     }
   }
 
@@ -90,7 +90,7 @@
     addMsg('user', pergunta);
     var bolha = addMsg('bot', 'Pensando…', 'pending');
     ocupar(true);
-    platao('atento');
+    socrates('atento');
     try {
       var s = await sb.auth.getSession();
       if (!s.data.session) throw { tipo: 'sessao' };
@@ -110,9 +110,9 @@
       var j = await r.json();
       if (!j || !j.resposta) throw { tipo: 'servidor' };
       atualizar(bolha, j.resposta, false);
-      platao('resposta');
+      socrates('resposta');
     } catch (e) {
-      platao('repouso');
+      socrates('repouso');
       var msg = 'Não consegui responder agora. Tente de novo em instantes.';
       if (e && e.tipo === 'sessao') {
         msg = 'Sua sessão expirou. Entre de novo para continuar.';
@@ -145,7 +145,7 @@
     t.style.height = Math.min(t.scrollHeight, 140) + 'px';
     $('cnt').textContent = t.value.length + '/1000';
   }
-  $('txt').addEventListener('input', function () { ajustar(); if (!ocupado) platao(this.value.trim() ? 'atento' : 'repouso'); });
+  $('txt').addEventListener('input', function () { ajustar(); if (!ocupado) socrates(this.value.trim() ? 'atento' : 'repouso'); });
   $('txt').addEventListener('keydown', function (ev) {
     if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) {
       ev.preventDefault();

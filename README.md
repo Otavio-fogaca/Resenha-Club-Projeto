@@ -48,7 +48,7 @@ Os prompts ficam dentro dos nós de cada workflow: o do tutor no nó **Tutor Ale
 │       │   ├── painel.css      # Estilos do painel do professor
 │       │   └── gestao.css      # Estilos da gestão da escola
 │       ├── img/
-│       │   └── platao-*.png    # Mascote Platão em 3 poses (repouso, atento, resposta)
+│       │   └── socrates-*.png    # Mascote Sócrates em 3 poses (repouso, atento, resposta)
 │       └── js/
 │           ├── config.js       # ÚNICO arquivo a editar: URLs do Supabase e do n8n
 │           ├── util.js         # Funções comuns (DOM, texto, formatação)
