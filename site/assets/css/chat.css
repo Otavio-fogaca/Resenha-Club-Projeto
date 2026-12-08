@@ -9,7 +9,8 @@
 .chat-body { flex: 1; min-height: 0; display: flex; gap: 24px; padding: 24px; background: #fbf8f0; overflow: hidden; }
 .rail { width: 190px; flex: 0 0 190px; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: 6px 10px; border-right: 1px solid #d8cdb8; }
 .portrait { position: relative; flex: 1 1 0; min-height: 80px; width: 100%; max-height: 290px; filter: drop-shadow(0 8px 7px #44351d22); }
-.plato-portrait { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; transform: scale(1.75); pointer-events: none; } /* as imagens têm margem transparente: o zoom ajusta o tamanho visível */
+.plato-portrait { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; transform: scale(1.75); pointer-events: none; }
+.plato-portrait[src*="atento"], .plato-portrait[src*="resposta"] { transform: translateY(-9%) scale(1.75); } /* as imagens têm margem transparente: o zoom ajusta o tamanho visível */
 .rail-caption { flex: none; margin-top: 10px; color: #7a6538; font: 10px Arial, sans-serif; letter-spacing: 2px; text-transform: uppercase; text-align: center; }
 .chat-messages { min-width: 0; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 4px; }
 .vazio { margin: auto; text-align: center; color: var(--muted); max-width: 340px; }
